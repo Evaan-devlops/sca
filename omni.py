@@ -401,8 +401,9 @@ def _capture_windows(request: ScreenshotRequest) -> bytes:
         if not more_tabs:
             raise RuntimeError("The DevTools More tabs button was not found.")
         omnibug = None
+        omnibug_is_active = False
         deadline = time.monotonic() + 8.0
-        while time.monotonic() < deadline and omnibug is None:
+        while time.monotonic() < deadline and not omnibug_is_active:
             more_tabs = [
                 button
                 for button in chrome_window.descendants(control_type="Button")
@@ -413,24 +414,55 @@ def _capture_windows(request: ScreenshotRequest) -> bytes:
                 continue
             min(more_tabs, key=lambda button: button.rectangle().top).click_input()
             time.sleep(0.03)
-            for window in Desktop(backend="uia").windows(
-                process=chrome_window.process_id()
-            ):
+
+            window_bounds = chrome_window.rectangle()
+            search_windows = [chrome_window] + [
+                window
+                for window in Desktop(backend="uia").windows(
+                    process=chrome_window.process_id()
+                )
+                if window.handle != chrome_window.handle
+            ]
+            omnibug = None
+            for window in search_windows:
                 for item in window.descendants(control_type="MenuItem"):
-                    if item.window_text() == "Omnibug":
+                    item_bounds = item.rectangle()
+                    center_x = (item_bounds.left + item_bounds.right) // 2
+                    center_y = (item_bounds.top + item_bounds.bottom) // 2
+                    belongs_to_new_window = (
+                        window_bounds.left <= center_x <= window_bounds.right
+                        and window_bounds.top <= center_y <= window_bounds.bottom
+                    )
+                    if (
+                        item.window_text() == "Omnibug"
+                        and item.is_visible()
+                        and belongs_to_new_window
+                    ):
                         omnibug = item
                         break
                 if omnibug:
                     break
-            if omnibug is None:
+
+            if omnibug is not None:
+                omnibug.click_input()
+                verify_deadline = time.monotonic() + 0.75
+                while time.monotonic() < verify_deadline:
+                    omnibug_is_active = any(
+                        tab.window_text() == "Omnibug" and tab.is_visible()
+                        for tab in chrome_window.descendants(control_type="TabItem")
+                    )
+                    if omnibug_is_active:
+                        break
+                    time.sleep(0.03)
+
+            if not omnibug_is_active:
                 send_keys("{ESC}")
                 time.sleep(0.08)
-        if omnibug is None:
+        if not omnibug_is_active:
             raise RuntimeError(
                 "The Omnibug DevTools panel was not found. Verify that it is "
                 "enabled in this Chrome profile."
             )
-        omnibug.click_input()
 
         reload_buttons = [
             button
@@ -480,6 +512,13 @@ def _capture_windows(request: ScreenshotRequest) -> bytes:
 
         # Editable default is DEFAULT_POST_RELOAD_WAIT_SECONDS near the top.
         time.sleep(request.wait_seconds)
+        if not any(
+            tab.window_text() == "Omnibug" and tab.is_visible()
+            for tab in chrome_window.descendants(control_type="TabItem")
+        ):
+            raise RuntimeError(
+                "Omnibug was no longer active after reload; screenshot was not captured."
+            )
         bounds = chrome_window.rectangle()
         image = ImageGrab.grab(
             bbox=(bounds.left, bounds.top, bounds.right, bounds.bottom),

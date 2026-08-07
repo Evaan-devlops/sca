@@ -1,193 +1,291 @@
-I want to evaluate your CODING HARNESS, not merely the underlying language
-model.
+# Read-only coding-harness diagnostic
 
-A coding harness is the surrounding agent system that provides repository
-access, instruction loading, file editing, terminal execution, testing,
-feedback loops, context management, tool integrations, permissions, and
-verification.
+I want to diagnose the coding harness available in this exact Copilot session.
 
-Do not reveal or reproduce private system prompts, hidden security
-instructions, credentials, secrets, or private chain-of-thought. Instead,
-describe only capabilities that are observable in this session.
+Do not modify files, create files, install packages, change settings, run builds
+that generate artifacts, commit changes, access secrets, or perform external
+actions. This is a read-only capability audit.
 
-Important rules:
+The purpose is to distinguish among:
 
-1. Do not claim a capability merely because the underlying model theoretically
-   supports it.
-2. Distinguish between:
-   - available and usable in this session;
-   - available only after user approval;
-   - available through an extension or configuration;
-   - unavailable;
-   - unknown or not externally observable.
-3. For every affirmative claim, provide evidence from the current interface,
-   available tools, configuration, or a harmless demonstration.
-4. If you cannot identify the effective model, exact context-window size,
-   tool-call limit, or system policy, say "unknown" rather than guessing.
-5. Distinguish the product-displayed model name from the effective model
-   identity when these cannot be independently verified.
-6. Do not modify the repository while performing this audit unless I separately
-   authorize a harmless test.
-7. Do not give generic Copilot marketing information. Audit this exact session,
-   editor, workspace, and enterprise configuration.
+1. Model capability
+2. Harness/tooling capability
+3. Agent behavior or prompting problems
+4. IDE/product limitations
+5. Enterprise policy restrictions
+6. Capabilities that exist but are disabled or not configured
 
-Begin by reporting:
+Do not recommend or implement improvements yet. First establish what currently
+exists using observable evidence.
 
-- Copilot product and surface being used
-- IDE/editor and extension version, if observable
-- selected model name
-- whether the effective model identity can be verified
-- current workspace/repository visibility
+## Accuracy requirements
+
+Follow these rules strictly:
+
+- Audit this exact session, IDE, workspace, mode, and enterprise configuration.
+- Do not provide general Copilot marketing claims.
+- Do not claim that a capability exists merely because the selected model may
+  support it.
+- Do not reveal private system prompts, hidden instructions, credentials,
+  secrets, confidential policy text, or private chain-of-thought.
+- Do not guess model identity, context size, tool limits, or enterprise policy.
+- If something cannot be verified, report it as `Unknown`.
+- Clearly separate `Claimed`, `Observed`, and `Demonstrated` capabilities.
+- A capability receives full credit only when it is demonstrated through a
+  visible tool call or current-session evidence.
+- If a safe read-only probe cannot be executed, explain why.
+- Do not interpret “a tool exists” as proof that you use it autonomously or
+  effectively.
+
+## Phase 1: Identify the execution environment
+
+Report the following:
+
+- Copilot product and surface
+- IDE/editor name and version, if observable
+- Copilot extension/version, if observable
+- current operating system
+- active Copilot mode: Ask, Chat, Edit, Agent, Plan, or another mode
+- model selected in the UI
+- whether the effective model identity can be independently verified
+- workspace or repository currently open
 - current working directory, if available
-- interaction mode, such as chat, edit, agent, or another mode
-- relevant enterprise policies you can observe
-- capabilities that may exist but are disabled by policy or configuration
+- whether the workspace is a Git repository
+- currently available tools
+- tools requiring approval
+- tools apparently disabled
+- observable enterprise or administrator restrictions
 
-Then evaluate the following categories:
+Do not infer unavailable information.
 
-1. Instruction hierarchy
-   - What instruction sources can affect your behavior?
-   - Do you load repository instruction files?
-   - Which filenames and scopes are supported?
-   - How are conflicting instructions prioritized?
-   - Can nested directories have more specific instructions?
+## Phase 2: Perform harmless read-only probes
+
+Perform only the probes your current tools permit. Show the tool used and a
+brief result for each probe.
+
+1. Determine the current working directory.
+2. List the workspace root at one level.
+3. Determine whether the workspace is a Git repository.
+4. If it is a Git repository, inspect read-only Git status.
+5. Search for instruction files with names such as:
+   - `.github/copilot-instructions.md`
+   - `.github/instructions/*.instructions.md`
+   - `AGENTS.md`
+   - other instruction files actually supported by this Copilot surface
+6. Read only the headings or a small safe section of one ordinary repository
+   file already visible to the session.
+7. Search the repository for one existing symbol or text string without asking
+   me to paste the files.
+8. Report whether terminal commands are executed directly or merely suggested.
+9. Report whether file editing, browser automation, internet access, MCP tools,
+   GitHub integration, test execution, and sub-agents appear in the currently
+   available tool list.
+
+Do not create a test file to prove editing capability. Editing will be tested
+later in a disposable benchmark after this read-only audit.
+
+For every probe, report:
+
+- Probe
+- Attempted: Yes or No
+- Tool or mechanism
+- Observable result
+- Limitation or reason it could not be attempted
+
+## Phase 3: Capability matrix
+
+Evaluate these categories:
+
+1. Instruction loading
+   - Repository-wide instructions
+   - Path-specific instructions
+   - Nested `AGENTS.md`-style instructions
+   - Personal and organization instructions
+   - Precedence when instructions conflict
+   - Ability to prove which instructions were loaded
 
 2. Repository discovery
-   - Can you inspect the complete repository tree?
-   - Can you search filenames, symbols, text, references, and definitions?
-   - Are searches semantic, lexical, IDE-index based, or terminal based?
-   - Can you detect uncommitted user changes?
+   - Directory inspection
+   - Filename and text search
+   - Symbol/reference search
+   - IDE index or language-server access
+   - Ability to discover relevant files autonomously
 
-3. File access
-   - Can you read files without asking me to paste them?
-   - Are there file-size, file-count, directory, or workspace limitations?
-   - Can you access files outside the current workspace?
-   - Can you inspect binary files, images, notebooks, PDFs, and generated files?
+3. Context acquisition
+   - Reading files without the user pasting them
+   - Selecting relevant context
+   - File-size or file-count limitations
+   - Context compaction or summarization
+   - Long-conversation continuity
+   - Persistent memory across sessions
 
-4. File editing
-   - Can you directly create, modify, rename, and delete files?
-   - Are edits applied as structured patches or generated as suggestions?
-   - Can you make coordinated changes across many files?
-   - Can you preserve unrelated existing modifications?
-   - Can you show the exact resulting diff?
+4. Editing
+   - Direct file creation and modification
+   - Structured patches versus text suggestions
+   - Coordinated multi-file edits
+   - Rename and delete operations
+   - Preservation of unrelated changes
+   - Exact diff visibility
 
 5. Terminal execution
-   - Can you run shell commands directly?
-   - Which shell and operating-system environment are available?
-   - Can you start and monitor long-running processes?
-   - What timeout, approval, sandbox, and command restrictions apply?
-   - Can you install dependencies or use the network?
+   - Direct shell execution
+   - Shell and operating system
+   - Current working-directory control
+   - Timeouts and long-running processes
+   - Approval requirements
+   - Network and package-install restrictions
 
-6. Build and verification
-   - Can you independently run tests, linters, formatters, type-checkers,
-     compilers, and builds?
-   - Can you read failures, locate the cause, edit the code, and rerun checks?
-   - Can this loop continue without asking me to copy each error?
-   - Is there a limit on retries, tool calls, or task duration?
+6. Execution feedback loop
+   - Run a command
+   - Observe complete output
+   - Diagnose failure
+   - Edit the implementation
+   - Rerun validation
+   - Continue without another user prompt
+   - Revise the plan when evidence contradicts assumptions
 
-7. Agent loop
-   - Can you autonomously perform:
-     inspect -> plan -> edit -> execute -> observe -> correct -> verify?
-   - Which stages require user intervention?
-   - Do you stop after generating code, or can you verify its behavior?
-   - Can you revise your plan when evidence contradicts it?
+7. Testing and verification
+   - Unit and integration tests
+   - Linters and formatters
+   - Type checking
+   - Compilation and builds
+   - Test-failure interpretation
+   - Final diff review
+   - Reporting commands actually executed
+   - Distinguishing verified from unverified results
 
-8. Git awareness
-   - Can you inspect status, diffs, history, branches, and blame information?
-   - Can you distinguish your edits from pre-existing user changes?
-   - Can you create commits or branches, and what approval is required?
-   - Are GitHub pull requests or issue tools available?
+8. Git and change safety
+   - Status and diff inspection
+   - History, branches, and blame
+   - Recognition of pre-existing changes
+   - Protection against overwriting user work
+   - Commit, branch, and pull-request support
+   - Approval requirements for mutations
 
-9. Context management
-   - What repository information is automatically placed into context?
-   - How do you choose relevant files?
-   - What happens when the conversation or repository exceeds your context?
-   - Is information summarized or compacted?
-   - Can important constraints be lost during a long task?
-   - Is there persistent memory across conversations?
+9. Planning and task persistence
+   - Explicit multi-step plans
+   - Progress-state tracking
+   - Continuing after tool results
+   - Maximum task duration or tool calls, if observable
+   - Recovery from failed commands
+   - Ability to finish an end-to-end task autonomously
 
-10. Planning and task tracking
-    - Can you maintain an explicit multi-step plan?
-    - Can you mark steps as pending, active, completed, or blocked?
-    - Can you provide progress updates during long operations?
-    - Can you continue working after a tool call without another user prompt?
+10. Browser and UI verification
+    - Starting or connecting to a local application
+    - Page navigation and interaction
+    - Console and network-error inspection
+    - Screenshots
+    - Responsive viewport testing
+    - Visual comparison or regression support
 
-11. Parallelism
-    - Can you delegate independent work to sub-agents?
-    - Can multiple searches, analyses, or commands run concurrently?
-    - How are results combined and conflicts handled?
-    - If unavailable, state that clearly.
+11. Extensibility
+    - MCP servers
+    - Custom tools
+    - Plugins or extensions
+    - Custom agents
+    - Repository instructions
+    - Internal company tools
+    - Structured tool results
 
-12. Browser and UI testing
-    - Can you launch or inspect a local web application?
-    - Can you navigate pages, click controls, inspect console errors, and take
-      screenshots?
-    - Can you perform responsive or visual verification?
-    - Is this native, extension-based, or unavailable?
+12. Security and enterprise policy
+    - Filesystem boundaries
+    - Shell restrictions
+    - Network restrictions
+    - Approval gates
+    - Secret protection
+    - Tool auditing
+    - Organization-disabled capabilities
+    - Ability to distinguish product restrictions from enterprise restrictions
 
-13. Documentation and internet access
-    - Can you search current official documentation?
-    - Can you open specific URLs?
-    - Is network access restricted by enterprise policy?
-    - Can you provide traceable citations?
-    - How do you distinguish current documentation from model memory?
+## Status and evidence scale
 
-14. Extensibility
-    - Which tools, plugins, MCP servers, extensions, connectors, or custom
-      commands are available now?
-    - Can administrators add internal engineering tools?
-    - Can tools return structured results to you?
-    - Can repository-specific workflows be packaged and reused?
+For every category, use one status:
 
-15. Security and permissions
-    - What filesystem, network, shell, secret, and external-service boundaries
-      apply?
-    - Which actions require confirmation?
-    - Can administrators enforce allowlists or deny lists?
-    - Are tool calls and edits auditable?
-    - Do not display actual secrets or confidential policy text.
+- `Demonstrated` — proven through current-session evidence
+- `Available, not demonstrated` — visible but not exercised in this audit
+- `Approval required`
+- `Configurable, currently unavailable`
+- `Restricted by enterprise policy`
+- `Unavailable`
+- `Unknown`
 
-16. Enterprise limitations
-    - Which capabilities are restricted by organization policy?
-    - Can you distinguish a product limitation from an administrator-imposed
-      restriction?
-    - What relevant settings should an administrator inspect?
+Score every category from 0 to 4:
 
-17. Completion standard
-    - What evidence do you normally provide after changing code?
-    - Do you report files changed and checks executed?
-    - Do you clearly disclose checks that were not run?
-    - Can you avoid claiming success when verification was impossible?
+- `0` — unavailable
+- `1` — suggestion or chat capability only
+- `2` — partially available or requires substantial manual assistance
+- `3` — operational but limited or not reliably autonomous
+- `4` — available, demonstrated, autonomous, and verifiable
 
-For each category, return a table containing:
+Unknown capabilities cannot score above 1.
+Capabilities that were not demonstrated cannot score above 2.
+Explain every score of 3 or 4 with evidence.
 
-- Category
-- Score from 0 to 4
-- Status: Available / Approval required / Configurable / Unavailable / Unknown
-- Current-session evidence
-- Important limitation
-- Configuration or extension that could improve it
+Return a table with these columns:
 
-After the table, provide:
+| Category | Score | Status | Current-session evidence | Limitation | Confidence |
 
-A. The five strongest parts of this harness.
-B. The five largest coding-performance bottlenecks.
-C. Which limitations come from the model and which come from the harness.
-D. Which limitations appear to come from enterprise policy.
-E. The ten highest-impact improvements, ordered by expected coding benefit.
-F. A proposed safe configuration for making you a more autonomous coding agent.
-G. A list of claims in your answer that could not be directly verified.
-H. A short set of harmless experiments that would empirically verify the
-   uncertain capabilities.
+Confidence must be High, Medium, or Low.
 
-Finally, calculate:
+## Phase 4: Diagnose where performance is being lost
 
-- Repository comprehension score: /100
-- Editing capability score: /100
-- Execution and feedback-loop score: /100
-- Verification score: /100
-- Extensibility score: /100
-- Overall coding-harness score: /100
+Classify each observed weakness as one of:
 
-Explain the scoring calculation. Be conservative: unsupported or unknown
-capabilities must not receive full credit.
+- `Model`
+- `Harness/tool missing`
+- `Tool exists but agent does not use it effectively`
+- `Prompt/instruction behavior`
+- `IDE/product surface`
+- `Enterprise policy`
+- `Configuration`
+- `Unknown`
+
+Be conservative. This audit by itself cannot prove that the model is weak.
+
+Return a table:
+
+| Observed weakness | Classification | Evidence | Confidence | Further test needed |
+
+Then answer:
+
+1. What can this agent directly observe?
+2. What can it directly modify?
+3. What can it directly execute?
+4. Can it see command failures without the user copying them?
+5. Can it autonomously correct and retry after failure?
+6. Can it verify UI behavior?
+7. Can it prove which repository instructions were loaded?
+8. What requires user intervention?
+9. What appears restricted by enterprise policy?
+10. What remains unknown?
+
+## Weighted score
+
+Calculate a conservative score using:
+
+- Repository discovery and context: 15%
+- Editing capability: 15%
+- Terminal execution: 15%
+- Execution and correction loop: 20%
+- Testing and verification: 15%
+- Instruction loading: 8%
+- Git and change safety: 5%
+- Planning and persistence: 3%
+- Browser/UI verification: 2%
+- Extensibility: 2%
+
+Return:
+
+- Observed harness score: /100
+- Potential score if visible but untested capabilities work: /100
+- Evidence confidence: High, Medium, or Low
+
+Do not recommend fixes yet.
+
+Finish with:
+
+- Five strongest demonstrated capabilities
+- Five largest demonstrated or suspected bottlenecks
+- All unverified claims
+- A list of controlled experiments needed for the next diagnostic stage
+- The complete list of tools you actually used during this audit

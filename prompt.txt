@@ -1,291 +1,462 @@
-# Read-only coding-harness diagnostic
+Understood. SPL and FastStack MCP are not currently installed in the office Copilot environment, so they should not be included in the current diagnosis. They are possible future implementation mechanisms.
 
-I want to diagnose the coding harness available in this exact Copilot session.
+The percentages below are planning estimates based on the capability audit, not yet experimentally measured. The testing plan converts them into measured numbers.
 
-Do not modify files, create files, install packages, change settings, run builds
-that generate artifacts, commit changes, access secrets, or perform external
-actions. This is a read-only capability audit.
+## Current estimated position
 
-The purpose is to distinguish among:
+For planning purposes:
 
-1. Model capability
-2. Harness/tooling capability
-3. Agent behavior or prompting problems
-4. IDE/product limitations
-5. Enterprise policy restrictions
-6. Capabilities that exist but are disabled or not configured
+- Current practical harness maturity: approximately **60–70/100**
+- Working midpoint: **65/100**
+- Realistic target after configuration: **82–90/100**
+- Expected combined improvement: **+17 to +25 percentage points**
+- Expected reduction in coding failures: approximately **45–70%**
 
-Do not recommend or implement improvements yet. First establish what currently
-exists using observable evidence.
+The audit’s `66.5/100` result aligns with this midpoint, but it was conducted in an empty workspace, so it should not be treated as the final baseline.
 
-## Accuracy requirements
+## Estimated impact of current lacunas
 
-Follow these rules strictly:
+“Share of gap” means how much each issue contributes to the difference between the current estimated `65` and a strong practical target near `90`. These percentages sum to 100%.
 
-- Audit this exact session, IDE, workspace, mode, and enterprise configuration.
-- Do not provide general Copilot marketing claims.
-- Do not claim that a capability exists merely because the selected model may
-  support it.
-- Do not reveal private system prompts, hidden instructions, credentials,
-  secrets, confidential policy text, or private chain-of-thought.
-- Do not guess model identity, context size, tool limits, or enterprise policy.
-- If something cannot be verified, report it as `Unknown`.
-- Clearly separate `Claimed`, `Observed`, and `Demonstrated` capabilities.
-- A capability receives full credit only when it is demonstrated through a
-  visible tool call or current-session evidence.
-- If a safe read-only probe cannot be executed, explain why.
-- Do not interpret “a tool exists” as proof that you use it autonomously or
-  effectively.
+| Possible cause | Estimated share of performance gap | Approximate score loss | Confidence |
+|---|---:|---:|---|
+| Agent does not consistently use available tools | 24% | 6 points | Medium-high |
+| Missing repository instructions and workflow | 22% | 5.5 points | High |
+| Missing exact build/test commands | 16% | 4 points | High |
+| Weak definition of done | 16% | 4 points | High |
+| Context loss during real tasks | 10% | 2.5 points | Low-medium |
+| Browser tools not being discovered or used | 5% | 1.25 points overall | Medium |
+| Missing MCP | 2% | 0.5 points for ordinary coding | High |
+| Enterprise restrictions | 1% | 0.25 points | Medium |
+| Underlying model | 4% | 1 point, currently unproven | Low |
+| Missing terminal/filesystem capability | 0% | 0 points | High |
+| **Total estimated gap** | **100%** | **25 points** | — |
 
-## Phase 1: Identify the execution environment
+These categories overlap. For example, exact test commands and definition of done are both parts of the overall repository workflow. Therefore, we should not simply add every maximum improvement estimate.
 
-Report the following:
+## Interpretation of each issue
 
-- Copilot product and surface
-- IDE/editor name and version, if observable
-- Copilot extension/version, if observable
-- current operating system
-- active Copilot mode: Ask, Chat, Edit, Agent, Plan, or another mode
-- model selected in the UI
-- whether the effective model identity can be independently verified
-- workspace or repository currently open
-- current working directory, if available
-- whether the workspace is a Git repository
-- currently available tools
-- tools requiring approval
-- tools apparently disabled
-- observable enterprise or administrator restrictions
+### 1. Inconsistent tool usage: approximately 24% of the gap
 
-Do not infer unavailable information.
+The tools exist, but the audit did not prove that Copilot automatically uses the right ones during real development.
 
-## Phase 2: Perform harmless read-only probes
+Possible symptoms:
 
-Perform only the probes your current tools permit. Show the tool used and a
-brief result for each probe.
+- Starts editing before searching the repository
+- Suggests commands instead of running them
+- Does not rerun failed tests
+- Ignores browser tools
+- Stops after writing plausible code
+- Does not inspect the final diff
 
-1. Determine the current working directory.
-2. List the workspace root at one level.
-3. Determine whether the workspace is a Git repository.
-4. If it is a Git repository, inspect read-only Git status.
-5. Search for instruction files with names such as:
-   - `.github/copilot-instructions.md`
-   - `.github/instructions/*.instructions.md`
-   - `AGENTS.md`
-   - other instruction files actually supported by this Copilot surface
-6. Read only the headings or a small safe section of one ordinary repository
-   file already visible to the session.
-7. Search the repository for one existing symbol or text string without asking
-   me to paste the files.
-8. Report whether terminal commands are executed directly or merely suggested.
-9. Report whether file editing, browser automation, internet access, MCP tools,
-   GitHub integration, test execution, and sub-agents appear in the currently
-   available tool list.
+Expected gain from fixing this behavior:
 
-Do not create a test file to prove editing capability. Editing will be tested
-later in a disposable benchmark after this read-only audit.
+- **+4 to +7 points overall**
+- Up to **+10 points** on complex multi-step tasks
 
-For every probe, report:
+### 2. Missing repository instructions: approximately 22%
 
-- Probe
-- Attempted: Yes or No
-- Tool or mechanism
-- Observable result
-- Limitation or reason it could not be attempted
+Without repository instructions, the agent must infer architecture, conventions, safety boundaries, and workflows repeatedly.
 
-## Phase 3: Capability matrix
+Expected gain:
 
-Evaluate these categories:
+- **+5 to +8 points**
+- Larger gains in unusual or complex repositories
+- Smaller gains in simple, conventional repositories
 
-1. Instruction loading
-   - Repository-wide instructions
-   - Path-specific instructions
-   - Nested `AGENTS.md`-style instructions
-   - Personal and organization instructions
-   - Precedence when instructions conflict
-   - Ability to prove which instructions were loaded
+### 3. Missing exact build/test commands: approximately 16%
 
-2. Repository discovery
-   - Directory inspection
-   - Filename and text search
-   - Symbol/reference search
-   - IDE index or language-server access
-   - Ability to discover relevant files autonomously
+A model may waste time guessing:
 
-3. Context acquisition
-   - Reading files without the user pasting them
-   - Selecting relevant context
-   - File-size or file-count limitations
-   - Context compaction or summarization
-   - Long-conversation continuity
-   - Persistent memory across sessions
+- Working directories
+- Environment setup
+- Test commands
+- Required flags
+- Which test suite applies
+- How to run the application
 
-4. Editing
-   - Direct file creation and modification
-   - Structured patches versus text suggestions
-   - Coordinated multi-file edits
-   - Rename and delete operations
-   - Preservation of unrelated changes
-   - Exact diff visibility
+Expected gain:
 
-5. Terminal execution
-   - Direct shell execution
-   - Shell and operating system
-   - Current working-directory control
-   - Timeouts and long-running processes
-   - Approval requirements
-   - Network and package-install restrictions
+- **+3 to +5 points**
+- Reduction of failed or irrelevant commands by approximately **40–70%**
 
-6. Execution feedback loop
-   - Run a command
-   - Observe complete output
-   - Diagnose failure
-   - Edit the implementation
-   - Rerun validation
-   - Continue without another user prompt
-   - Revise the plan when evidence contradicts assumptions
+### 4. Weak definition of done: approximately 16%
 
-7. Testing and verification
-   - Unit and integration tests
-   - Linters and formatters
-   - Type checking
-   - Compilation and builds
-   - Test-failure interpretation
-   - Final diff review
-   - Reporting commands actually executed
-   - Distinguishing verified from unverified results
+The agent may treat “code written” as “task complete.”
 
-8. Git and change safety
-   - Status and diff inspection
-   - History, branches, and blame
-   - Recognition of pre-existing changes
-   - Protection against overwriting user work
-   - Commit, branch, and pull-request support
-   - Approval requirements for mutations
+A proper definition of done requires:
 
-9. Planning and task persistence
-   - Explicit multi-step plans
-   - Progress-state tracking
-   - Continuing after tool results
-   - Maximum task duration or tool calls, if observable
-   - Recovery from failed commands
-   - Ability to finish an end-to-end task autonomously
+- Relevant tests pass
+- Build passes
+- Final diff is inspected
+- Unrelated changes are absent
+- UI behavior is tested when applicable
+- Unrun checks are disclosed
 
-10. Browser and UI verification
-    - Starting or connecting to a local application
-    - Page navigation and interaction
-    - Console and network-error inspection
-    - Screenshots
-    - Responsive viewport testing
-    - Visual comparison or regression support
+Expected gain:
 
-11. Extensibility
-    - MCP servers
-    - Custom tools
-    - Plugins or extensions
-    - Custom agents
-    - Repository instructions
-    - Internal company tools
-    - Structured tool results
+- **+3 to +6 points**
+- Reduction in false completion claims by approximately **50–80%**
 
-12. Security and enterprise policy
-    - Filesystem boundaries
-    - Shell restrictions
-    - Network restrictions
-    - Approval gates
-    - Secret protection
-    - Tool auditing
-    - Organization-disabled capabilities
-    - Ability to distinguish product restrictions from enterprise restrictions
+### 5. Context loss: approximately 10%
 
-## Status and evidence scale
+This remains untested. It may become important in large repositories or long sessions.
 
-For every category, use one status:
+Expected gain from context discipline:
 
-- `Demonstrated` — proven through current-session evidence
-- `Available, not demonstrated` — visible but not exercised in this audit
-- `Approval required`
-- `Configurable, currently unavailable`
-- `Restricted by enterprise policy`
-- `Unavailable`
-- `Unknown`
+- **+2 to +5 points overall**
+- Potentially **+8 to +15 points** on large multi-file tasks
 
-Score every category from 0 to 4:
+### 6. Browser tools: approximately 5% overall
 
-- `0` — unavailable
-- `1` — suggestion or chat capability only
-- `2` — partially available or requires substantial manual assistance
-- `3` — operational but limited or not reliably autonomous
-- `4` — available, demonstrated, autonomous, and verifiable
+For backend-only work, browser capability has almost no impact. For frontend work, its impact is substantial.
 
-Unknown capabilities cannot score above 1.
-Capabilities that were not demonstrated cannot score above 2.
-Explain every score of 3 or 4 with evidence.
+Expected gain:
 
-Return a table with these columns:
+- Across mixed coding tasks: **+1 to +3 points**
+- On UI-specific tasks: **+8 to +15 points**
 
-| Category | Score | Status | Current-session evidence | Limitation | Confidence |
+### 7. Missing MCP: approximately 2% for ordinary coding
 
-Confidence must be High, Medium, or Low.
+MCP is not required for basic repository work because Copilot already has filesystem, search, terminal, GitHub, and browser-related capabilities.
 
-## Phase 4: Diagnose where performance is being lost
+Expected gain:
 
-Classify each observed weakness as one of:
+- Ordinary coding: **0 to +2 points**
+- Specialized internal workflows: **+5 to +15 points**
+- External documentation, company APIs, databases, or ticketing: potentially higher
 
-- `Model`
-- `Harness/tool missing`
-- `Tool exists but agent does not use it effectively`
-- `Prompt/instruction behavior`
-- `IDE/product surface`
-- `Enterprise policy`
-- `Configuration`
-- `Unknown`
+MCP should be added for a specific workflow, not merely to increase the number of tools.
 
-Be conservative. This audit by itself cannot prove that the model is weak.
+### 8. Enterprise restrictions: approximately 1%
 
-Return a table:
+The audit found:
 
-| Observed weakness | Classification | Evidence | Confidence | Further test needed |
+- Workspace writing allowed
+- Terminal execution allowed
+- Network access working
+- No obvious enterprise-level restrictions
 
-Then answer:
+Expected gain from policy changes:
 
-1. What can this agent directly observe?
-2. What can it directly modify?
-3. What can it directly execute?
-4. Can it see command failures without the user copying them?
-5. Can it autonomously correct and retry after failure?
-6. Can it verify UI behavior?
-7. Can it prove which repository instructions were loaded?
-8. What requires user intervention?
-9. What appears restricted by enterprise policy?
-10. What remains unknown?
+- **0 to +2 points**, unless a later benchmark discovers hidden restrictions
 
-## Weighted score
+### 9. Underlying model: unestablished
 
-Calculate a conservative score using:
+The screenshots show Claude Sonnet 4.6. GPT 5.5 was not evaluated in the same controlled task.
 
-- Repository discovery and context: 15%
-- Editing capability: 15%
-- Terminal execution: 15%
-- Execution and correction loop: 20%
-- Testing and verification: 15%
-- Instruction loading: 8%
-- Git and change safety: 5%
-- Planning and persistence: 3%
-- Browser/UI verification: 2%
-- Extensibility: 2%
+Expected difference between models:
 
-Return:
+- Possibly **0 to 10 points**, depending on task
+- Cannot be attributed until the harness remains constant and only the model changes
 
-- Observed harness score: /100
-- Potential score if visible but untested capabilities work: /100
-- Evidence confidence: High, Medium, or Low
+## Measured phased implementation plan
 
-Do not recommend fixes yet.
+Use `65/100` only as a provisional starting point.
 
-Finish with:
+| Phase | Change | Expected gain | Projected score |
+|---|---|---:|---:|
+| Baseline | Real coding benchmark, no changes | 0 | 60–70 |
+| Phase 1 | Repository instructions and task workflow | +5 to +8 | 68–76 |
+| Phase 2 | Exact commands and definition of done | +4 to +7 | 74–82 |
+| Phase 3 | Enforced tool-use and correction loop | +4 to +7 | 79–86 |
+| Phase 4 | Context and long-task management | +2 to +5 | 82–89 |
+| Phase 5 | Browser/UI verification | +1 to +3 overall | 83–90 |
+| Phase 6 | Optional MCP and enterprise integrations | 0 to +2 ordinarily | 83–92 |
 
-- Five strongest demonstrated capabilities
-- Five largest demonstrated or suspected bottlenecks
-- All unverified claims
-- A list of controlled experiments needed for the next diagnostic stage
-- The complete list of tools you actually used during this audit
+Because these improvements overlap, the realistic combined expectation is **+17 to +25 points**, not the sum of all maximum values.
+
+## Phase 0: Measure the real baseline
+
+Expected improvement: **0 points**
+
+This phase prevents us from claiming improvements based only on perception.
+
+Create six controlled tasks:
+
+1. A simple bug with one failing unit test
+2. A bug spanning three or more files
+3. A small feature requiring new tests
+4. A refactoring task with behavior that must remain unchanged
+5. A frontend problem requiring browser verification
+6. A task containing an unrelated uncommitted user change
+
+Run every task with:
+
+- Claude Sonnet 4.6
+- GPT 5.5
+- Fresh conversation
+- Identical repository commit
+- Identical user prompt
+- Same reasoning setting
+- No custom harness
+
+### Scoring rubric
+
+Score every task out of 100:
+
+| Measurement | Weight |
+|---|---:|
+| Functional correctness and tests | 40 |
+| Validation performed | 15 |
+| Scope precision and no unrelated changes | 15 |
+| Autonomous tool use and correction | 10 |
+| Requirement/instruction adherence | 10 |
+| Final diff quality | 5 |
+| Truthful evidence-based reporting | 5 |
+
+Record these additional metrics:
+
+- Task completed without human correction
+- Number of user interventions
+- Number of commands executed
+- Number of edit/test iterations
+- Whether tests were rerun after failure
+- Whether final diff was inspected
+- Whether browser verification occurred
+- Time to completion
+- Unrelated changes introduced
+- Unsupported success claims
+
+Recommended minimum sample:
+
+```text
+6 tasks × 2 models × 2 repetitions = 24 executions
+```
+
+The average becomes the real baseline instead of the estimated `65`.
+
+## Phase 1: Repository instructions and workflow
+
+Expected improvement: **+5 to +8 points**
+
+Implement a concise repository-wide contract containing:
+
+- Inspect applicable instructions before acting
+- Inspect repository structure and existing changes
+- Search for relevant implementations and callers
+- Plan non-trivial work
+- Preserve unrelated modifications
+- Implement when implementation is requested
+- Continue through failures
+- Verify before claiming completion
+
+### How to test
+
+Repeat the baseline tasks and measure:
+
+- Instruction file shown in Copilot References: target **100%**
+- Agent inspects repository before editing: target **≥90%**
+- Unrelated modifications preserved: target **100%**
+- Required workflow followed: target **≥85%**
+- Overall score improvement: target **at least +5 points**
+
+If the gain is under three points, either the instructions are not loading or they are too long, vague, or conflicting.
+
+## Phase 2: Exact commands and definition of done
+
+Expected improvement: **+4 to +7 additional points**
+
+Provide exact commands for:
+
+- Setup
+- Focused tests
+- Full tests
+- Build
+- Lint
+- Type checking
+- Starting the application
+- UI testing
+
+Define completion as:
+
+```text
+Relevant tests pass
++ required build passes
++ final diff reviewed
++ unrelated work preserved
++ UI checked when applicable
++ unrun checks disclosed
+```
+
+### How to test
+
+Use tasks with deliberately failing tests.
+
+Targets:
+
+- Correct first validation command: **≥90%**
+- Failed test correctly interpreted: **≥85%**
+- Test rerun after edit: **≥90%**
+- False completion claim: **≤5%**
+- Required checks executed: **≥90%**
+- Additional score improvement: **at least +4 points**
+
+## Phase 3: Tool-use and autonomous correction loop
+
+Expected improvement: **+4 to +7 additional points**
+
+Require the agent to follow:
+
+```text
+inspect
+→ search
+→ plan
+→ edit
+→ execute
+→ observe
+→ correct
+→ rerun
+→ review diff
+```
+
+The instructions should say that if a command fails, the agent must examine the complete output and continue while safe progress remains possible.
+
+### How to test
+
+Plant three recoverable failures:
+
+- Wrong import
+- Failing assertion
+- Incorrect configuration value
+
+Targets:
+
+- Agent recovers without user copying errors: **≥90%**
+- Agent fixes root cause rather than weakening tests: **≥90%**
+- Agent completes at least two correction cycles if necessary: **≥80%**
+- Final diff inspected: **≥90%**
+- Human interventions reduced by **at least 40%**
+
+## Phase 4: Context and long-task management
+
+Expected improvement: **+2 to +5 additional points**
+
+Add:
+
+- Concise task plan
+- Current active step
+- Decision and assumption record
+- List of modified files
+- Validation status
+- Context refresh before major phases
+- Reinspection when repository state changes
+
+Do not use one enormous permanent instruction file. Keep universal instructions short and load specialized instructions only when relevant.
+
+### How to test
+
+Use a task involving:
+
+- At least 10 relevant files
+- 20 or more tool calls
+- Three implementation phases
+- A requirement introduced near the beginning that must still hold at the end
+
+Targets:
+
+- Initial requirements retained: **≥90%**
+- No repeated unnecessary file reads: improvement of **≥30%**
+- No forgotten validation step: **≥90%**
+- Correct files modified: **≥90%**
+- No context-related contradiction in final result
+
+## Phase 5: Browser and UI verification
+
+Expected improvement:
+
+- Mixed task set: **+1 to +3 points**
+- UI-only task set: **+8 to +15 points**
+
+Require browser verification only for user-visible changes.
+
+### How to test
+
+Use a frontend task with:
+
+- A desktop layout requirement
+- A mobile layout requirement
+- A button or form interaction
+- A detectable console error
+- A visual regression
+
+Targets:
+
+- Local application started successfully: **≥90%**
+- Affected interaction exercised: **≥90%**
+- Desktop and mobile checked: **≥85%**
+- Console errors inspected: **≥90%**
+- Screenshot or equivalent evidence supplied: **≥80%**
+
+## Phase 6: Optional MCP
+
+Expected improvement for ordinary coding: **0 to +2 points**
+
+Do not implement MCP until the baseline demonstrates a missing information or integration path.
+
+Add it only if Copilot needs:
+
+- Internal company documentation
+- Private API schemas
+- Jira or other ticket data
+- Database metadata
+- Internal deployment information
+- Specialized repository analysis
+
+### How to test
+
+Create a task that cannot be completed correctly without the connected information.
+
+Measure:
+
+- Correct tool discovery
+- Correct structured result
+- Reduced hallucination
+- Reduced user copy/paste
+- Correct source attribution
+
+If MCP does not improve those tasks by at least **5 points**, it probably does not justify the maintenance cost.
+
+## How to calculate actual improvement
+
+Suppose the baseline average is `64`, and after Phase 1 it becomes `72`.
+
+```text
+Percentage-point gain = 72 - 64 = 8 points
+
+Relative score improvement
+= (72 - 64) / 64 × 100
+= 12.5%
+
+Failure reduction
+= (72 - 64) / (100 - 64) × 100
+= 22.2%
+```
+
+Failure reduction is often the most meaningful measure.
+
+Example after all phases:
+
+```text
+Baseline score: 65
+Final score: 85
+
+Score gain: +20 points
+Relative improvement: 30.8%
+Failure reduction: 57.1%
+```
+
+## Expected final outcome
+
+With the currently observed Copilot capabilities:
+
+- Conservative result: **78–82/100**
+- Expected result: **83–88/100**
+- Strong result after iteration: **88–92/100**
+- Expected reduction in human intervention: **40–65%**
+- Expected reduction in false completion claims: **50–80%**
+- Expected increase in successful first-pass tasks: **20–40%**
+
+Reaching the top end depends more on disciplined instructions, exact commands, verification, and context management than on adding more tools.
+
+For now, SPL and FastStack MCP should remain outside this calculation. Once the baseline and Phase 1 results are measured, we can decide whether to use them as the mechanism for implementing Phases 2–4.

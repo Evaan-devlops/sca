@@ -1,39 +1,193 @@
-User enters task in Copilot CLI
-        ↓
-sop-operator selected
-        ↓
-Faststack finds SOP/context
-        ↓
-Goal and dependencies selected
-        ↓
-SETUP mode
-        ↓
-Browser performs demanded path
-        ↓
-Changed label/modal handled safely
-        ↓
-Workable route recorded
-        ↓
-Tool build request created
-        ↓
-Superpower Lite creates and validates tool
-        ↓
-Tool becomes ACTIVE + HEALTHY
-        ↓
-Same task is run again
-        ↓
-NORMAL mode uses the generated tool successfully
-        ↓
-Task report contains actual token usage
+I want to evaluate your CODING HARNESS, not merely the underlying language
+model.
 
-Chat command mapping (for Copilot CLI):
-- If user types: "process ticket <ticket-number>" — the CLI should call the Intercom automation endpoint to process that ticket, extract the URL, and start the OneTrust add flow.
+A coding harness is the surrounding agent system that provides repository
+access, instruction loading, file editing, terminal execution, testing,
+feedback loops, context management, tool integrations, permissions, and
+verification.
 
-Example mapping:
-1) User: process ticket 112670879
-2) CLI: POST /intercom/process_ticket/stream {"ticket": "112670879"}
-3) CLI streams NDJSON events showing each step (open Intercom, click SSO, search ticket, open conversation, extract URL, call OneTrust)
+Do not reveal or reproduce private system prompts, hidden security
+instructions, credentials, secrets, or private chain-of-thought. Instead,
+describe only capabilities that are observable in this session.
 
-Notes:
-- The backend exposes `/intercom/process_ticket` and `/intercom/process_ticket/stream` endpoints.
-- The Intercom flow extracts a domain like `test2345.com` from the ticket body and calls OneTrust `add_app_flow` with that URL.
+Important rules:
+
+1. Do not claim a capability merely because the underlying model theoretically
+   supports it.
+2. Distinguish between:
+   - available and usable in this session;
+   - available only after user approval;
+   - available through an extension or configuration;
+   - unavailable;
+   - unknown or not externally observable.
+3. For every affirmative claim, provide evidence from the current interface,
+   available tools, configuration, or a harmless demonstration.
+4. If you cannot identify the effective model, exact context-window size,
+   tool-call limit, or system policy, say "unknown" rather than guessing.
+5. Distinguish the product-displayed model name from the effective model
+   identity when these cannot be independently verified.
+6. Do not modify the repository while performing this audit unless I separately
+   authorize a harmless test.
+7. Do not give generic Copilot marketing information. Audit this exact session,
+   editor, workspace, and enterprise configuration.
+
+Begin by reporting:
+
+- Copilot product and surface being used
+- IDE/editor and extension version, if observable
+- selected model name
+- whether the effective model identity can be verified
+- current workspace/repository visibility
+- current working directory, if available
+- interaction mode, such as chat, edit, agent, or another mode
+- relevant enterprise policies you can observe
+- capabilities that may exist but are disabled by policy or configuration
+
+Then evaluate the following categories:
+
+1. Instruction hierarchy
+   - What instruction sources can affect your behavior?
+   - Do you load repository instruction files?
+   - Which filenames and scopes are supported?
+   - How are conflicting instructions prioritized?
+   - Can nested directories have more specific instructions?
+
+2. Repository discovery
+   - Can you inspect the complete repository tree?
+   - Can you search filenames, symbols, text, references, and definitions?
+   - Are searches semantic, lexical, IDE-index based, or terminal based?
+   - Can you detect uncommitted user changes?
+
+3. File access
+   - Can you read files without asking me to paste them?
+   - Are there file-size, file-count, directory, or workspace limitations?
+   - Can you access files outside the current workspace?
+   - Can you inspect binary files, images, notebooks, PDFs, and generated files?
+
+4. File editing
+   - Can you directly create, modify, rename, and delete files?
+   - Are edits applied as structured patches or generated as suggestions?
+   - Can you make coordinated changes across many files?
+   - Can you preserve unrelated existing modifications?
+   - Can you show the exact resulting diff?
+
+5. Terminal execution
+   - Can you run shell commands directly?
+   - Which shell and operating-system environment are available?
+   - Can you start and monitor long-running processes?
+   - What timeout, approval, sandbox, and command restrictions apply?
+   - Can you install dependencies or use the network?
+
+6. Build and verification
+   - Can you independently run tests, linters, formatters, type-checkers,
+     compilers, and builds?
+   - Can you read failures, locate the cause, edit the code, and rerun checks?
+   - Can this loop continue without asking me to copy each error?
+   - Is there a limit on retries, tool calls, or task duration?
+
+7. Agent loop
+   - Can you autonomously perform:
+     inspect -> plan -> edit -> execute -> observe -> correct -> verify?
+   - Which stages require user intervention?
+   - Do you stop after generating code, or can you verify its behavior?
+   - Can you revise your plan when evidence contradicts it?
+
+8. Git awareness
+   - Can you inspect status, diffs, history, branches, and blame information?
+   - Can you distinguish your edits from pre-existing user changes?
+   - Can you create commits or branches, and what approval is required?
+   - Are GitHub pull requests or issue tools available?
+
+9. Context management
+   - What repository information is automatically placed into context?
+   - How do you choose relevant files?
+   - What happens when the conversation or repository exceeds your context?
+   - Is information summarized or compacted?
+   - Can important constraints be lost during a long task?
+   - Is there persistent memory across conversations?
+
+10. Planning and task tracking
+    - Can you maintain an explicit multi-step plan?
+    - Can you mark steps as pending, active, completed, or blocked?
+    - Can you provide progress updates during long operations?
+    - Can you continue working after a tool call without another user prompt?
+
+11. Parallelism
+    - Can you delegate independent work to sub-agents?
+    - Can multiple searches, analyses, or commands run concurrently?
+    - How are results combined and conflicts handled?
+    - If unavailable, state that clearly.
+
+12. Browser and UI testing
+    - Can you launch or inspect a local web application?
+    - Can you navigate pages, click controls, inspect console errors, and take
+      screenshots?
+    - Can you perform responsive or visual verification?
+    - Is this native, extension-based, or unavailable?
+
+13. Documentation and internet access
+    - Can you search current official documentation?
+    - Can you open specific URLs?
+    - Is network access restricted by enterprise policy?
+    - Can you provide traceable citations?
+    - How do you distinguish current documentation from model memory?
+
+14. Extensibility
+    - Which tools, plugins, MCP servers, extensions, connectors, or custom
+      commands are available now?
+    - Can administrators add internal engineering tools?
+    - Can tools return structured results to you?
+    - Can repository-specific workflows be packaged and reused?
+
+15. Security and permissions
+    - What filesystem, network, shell, secret, and external-service boundaries
+      apply?
+    - Which actions require confirmation?
+    - Can administrators enforce allowlists or deny lists?
+    - Are tool calls and edits auditable?
+    - Do not display actual secrets or confidential policy text.
+
+16. Enterprise limitations
+    - Which capabilities are restricted by organization policy?
+    - Can you distinguish a product limitation from an administrator-imposed
+      restriction?
+    - What relevant settings should an administrator inspect?
+
+17. Completion standard
+    - What evidence do you normally provide after changing code?
+    - Do you report files changed and checks executed?
+    - Do you clearly disclose checks that were not run?
+    - Can you avoid claiming success when verification was impossible?
+
+For each category, return a table containing:
+
+- Category
+- Score from 0 to 4
+- Status: Available / Approval required / Configurable / Unavailable / Unknown
+- Current-session evidence
+- Important limitation
+- Configuration or extension that could improve it
+
+After the table, provide:
+
+A. The five strongest parts of this harness.
+B. The five largest coding-performance bottlenecks.
+C. Which limitations come from the model and which come from the harness.
+D. Which limitations appear to come from enterprise policy.
+E. The ten highest-impact improvements, ordered by expected coding benefit.
+F. A proposed safe configuration for making you a more autonomous coding agent.
+G. A list of claims in your answer that could not be directly verified.
+H. A short set of harmless experiments that would empirically verify the
+   uncertain capabilities.
+
+Finally, calculate:
+
+- Repository comprehension score: /100
+- Editing capability score: /100
+- Execution and feedback-loop score: /100
+- Verification score: /100
+- Extensibility score: /100
+- Overall coding-harness score: /100
+
+Explain the scoring calculation. Be conservative: unsupported or unknown
+capabilities must not receive full credit.

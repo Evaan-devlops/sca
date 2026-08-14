@@ -1,0 +1,881 @@
+Mission
+
+Improve the CURRENT Claude coding harness through a thin, reusable, PROJECT-AGNOSTIC customization layer.
+
+You are NOT building a new agent SDK.
+
+You are NOT replacing the Claude Agent harness.
+
+You are extending the existing Claude harness using its supported customization mechanisms.
+
+The existing Claude harness, built-in agents, tools, skills, session system, permissions, and execution loop must remain the foundation.
+
+The goal is:
+
+CURRENT CLAUDE HARNESS
++
+small high-value generic customization
+
+more reliable coding agent
+
+This customization must work across unrelated future software projects.
+
+It must NOT contain knowledge specific to the project used during the previous audit.
+
+---
+
+ABSOLUTE SCOPE RULE
+
+This is a GENERIC CODING HARNESS improvement.
+
+Do NOT add permanent knowledge about:
+
+- Adobe
+- OneTrust
+- OmniBug
+- specific websites
+- specific selectors
+- specific browser DOM structures
+- specific tickets
+- specific company applications
+- specific programming languages
+- specific frameworks
+- specific build systems
+- specific testing frameworks
+
+The previous projects were only diagnostic subjects.
+
+Do not optimize the global harness for them.
+
+---
+
+BASELINE
+
+A previous conservative audit reported approximately:
+
+- Overall demonstrated weighted score: ~56.8%
+- Repository discovery/context: ~75%
+- Editing: ~50%
+- Terminal execution: ~88%
+- Execution/correction loop: ~63%
+- Testing/verification: ~38%
+- Instruction loading: ~38%
+- Git/change safety: ~13%
+- Planning/persistence: ~63%
+- Browser/UI: ~25%
+- Extensibility: ~38%
+
+Important observed failures included:
+
+- 8 of 12 implementation tasks were claimed complete without verification
+- persistent memory usage was effectively zero
+- no persistent generic instruction layer was configured
+- repeated failures did not always trigger a different strategy
+- change safety/diff discipline was weak
+
+Treat the original audit files as evidence.
+
+Do not rewrite the baseline to make later improvement appear larger.
+
+---
+
+CRITICAL EXPERIMENTAL RULE
+
+BEFORE IMPLEMENTING ANY IMPROVEMENT:
+
+freeze the evaluation.
+
+Create:
+
+"evaluation/frozen-baseline/"
+
+Copy or reference the existing:
+
+- test cases
+- scoring rubric
+- fixtures
+- expected outputs
+- relevant audit methodology
+
+Create:
+
+"evaluation/frozen-baseline/MANIFEST.md"
+
+and record:
+
+- every evaluation file
+- hash/checksum where practical
+- scoring weights
+- exact model used
+- permission mode
+- relevant environment information
+
+After this point:
+
+DO NOT modify the frozen tests.
+
+DO NOT change weights.
+
+DO NOT simplify failing tests.
+
+DO NOT add easier tests to inflate the score.
+
+Additional diagnostic tests may be created, but they must be reported separately and must not replace the frozen evaluation.
+
+---
+
+MODEL CONSISTENCY
+
+Use the SAME model/configuration used for the original baseline whenever possible.
+
+The previous audit reports Claude Opus 4.6.
+
+Record the exact model and reasoning setting.
+
+If the model differs, clearly state that the before/after scores are not perfectly comparable.
+
+---
+
+INSPECT CURRENT CLAUDE CAPABILITIES FIRST
+
+Before implementing anything:
+
+inspect currently available native Claude capabilities.
+
+Determine what is already provided adequately by:
+
+- core Claude harness
+- built-in agents
+- built-in skills
+- auto memory
+- CLAUDE.md
+- rules
+- hooks
+- tools
+- MCP
+- plugins
+- VS Code Agent Host
+
+Do NOT recreate functioning native infrastructure.
+
+If Claude already provides a good mechanism, configure or guide it instead of replacing it.
+
+---
+
+PHASE 1
+
+INTENT FIDELITY + VERIFICATION DISCIPLINE
+
+Objective
+
+Improve the probability that Claude:
+
+1. understands what the user actually requested
+2. preserves explicit constraints
+3. distinguishes requirements from implementation choices
+4. inspects repository evidence before assuming
+5. performs the smallest sufficient change
+6. verifies work before claiming success
+7. changes strategy after contradictory failure evidence
+
+---
+
+Phase 1A — Global Behaviour Contract
+
+Create a concise USER-LEVEL Claude instruction layer using the currently supported global Claude mechanism.
+
+Before writing it:
+
+- detect "CLAUDE_CONFIG_DIR" if applicable
+- inspect existing user configuration
+- back up existing files before modifying them
+- respect enterprise/managed policy
+- never overwrite unrelated user configuration
+
+The persistent instruction layer must remain concise.
+
+Do NOT turn it into a huge handbook.
+
+It should establish these invariants.
+
+Intent fidelity
+
+The user's requested outcome is authoritative.
+
+Do not silently replace it with a technically easier interpretation.
+
+Requirement extraction
+
+For non-trivial coding tasks, internally identify:
+
+- requested outcome
+- explicit requirements
+- explicit non-goals
+- "do not change" constraints
+- existing behaviour to preserve
+- acceptance criteria
+- unknowns
+- assumptions
+
+Do not necessarily print all of this to the user.
+
+This is primarily internal working state.
+
+Repository evidence before assumptions
+
+If an answer can be discovered from the repository, inspect the repository before asking the user or guessing.
+
+Fact discipline
+
+Conceptually distinguish:
+
+EXPLICIT
+directly stated by user
+
+DISCOVERED
+confirmed by tools/files
+
+INFERRED
+reasonable but not confirmed
+
+UNKNOWN
+insufficient evidence
+
+Do not silently convert INFERRED into DISCOVERED.
+
+Minimal sufficient change
+
+Prefer the smallest change that fully satisfies the task.
+
+Do not refactor unrelated code without a task-driven reason.
+
+Behaviour preservation
+
+Preserve unrelated existing behaviour unless explicitly asked to change it.
+
+Ambiguity policy
+
+Do not ask unnecessary questions.
+
+Infer when the choice is:
+
+- low risk
+- reversible
+- conventional
+- does not materially alter user-visible behaviour
+
+Ask when different interpretations would materially change the result and repository evidence cannot resolve the ambiguity.
+
+---
+
+Phase 1B — Completion Contract
+
+Introduce a GLOBAL completion discipline.
+
+Claude must distinguish:
+
+IMPLEMENTED
+code changed
+
+STATICALLY CHECKED
+syntax/type/lint or equivalent validation performed
+
+TEST VERIFIED
+relevant automated tests passed
+
+BEHAVIOUR VERIFIED
+affected behaviour actually exercised
+
+FULLY VERIFIED
+known acceptance criteria demonstrated
+
+Claude must NEVER convert IMPLEMENTED into VERIFIED without evidence.
+
+If verification cannot be performed, say so explicitly.
+
+Do not claim:
+
+"Done"
+"Fixed"
+"Working"
+"Completed successfully"
+
+unless appropriate verification evidence exists.
+
+Instead report the real state.
+
+---
+
+Phase 1C — Verification Skill
+
+Create a reusable project-agnostic skill for verification.
+
+The skill must NOT hard-code:
+
+pytest
+npm
+Jest
+Maven
+Gradle
+Playwright
+or another tool.
+
+It must first DISCOVER how the current repository validates itself.
+
+Look for evidence such as:
+
+- existing test commands
+- manifest scripts
+- CI configuration
+- README/developer docs
+- existing lint/type commands
+- project tooling
+
+Then choose only relevant validation.
+
+Verification should be proportional to the task.
+
+Example hierarchy:
+
+1. inspect changed files/diff
+2. perform syntax/static validation if available
+3. run directly relevant tests
+4. run broader regression tests when justified
+5. exercise real behaviour when technically possible
+
+Do not blindly run expensive project-wide validation for a tiny change.
+
+---
+
+Phase 1D — Adaptive Recovery Protocol
+
+Add a reusable generic recovery behaviour.
+
+On failure:
+
+OBSERVE
+→ identify actual evidence
+→ form hypothesis
+→ attempt targeted correction
+→ rerun
+→ inspect result
+
+If substantially the same approach fails repeatedly:
+
+DO NOT blindly repeat it.
+
+After two materially equivalent failures:
+
+1. stop
+2. summarize confirmed evidence
+3. invalidate assumptions contradicted by evidence
+4. search for an alternate approach/tool/path
+5. try a meaningfully different strategy
+
+Ask the user only if remaining uncertainty genuinely requires user knowledge or permission.
+
+---
+
+PHASE 1 EVALUATION
+
+After Phase 1 installation:
+
+DO NOT proceed immediately to Phase 2.
+
+First run the frozen evaluation.
+
+Produce:
+
+"evaluation/phase-1-report.md"
+
+Report:
+
+- exact same weighted score
+- per-category before/after
+- false completion rate
+- completion claim accuracy
+- instruction-fidelity results
+- verification rate
+- adaptive-recovery results
+- regressions
+- confidence
+
+Clearly separate:
+
+EXPECTED improvement
+
+from
+
+ACTUALLY MEASURED improvement.
+
+Do not score based merely on files existing.
+
+The instructions/skills must be exercised.
+
+---
+
+PHASE 1 TARGET
+
+The target is NOT a guaranteed score.
+
+A reasonable engineering target is approximately:
+
+65–69% demonstrated weighted score
+
+from the ~56.8% baseline.
+
+Do not manipulate the test to hit this number.
+
+If the measured result is lower, report the lower result.
+
+If Phase 1 causes meaningful regression, diagnose it before Phase 2.
+
+---
+
+PHASE 2
+
+PERSISTENCE + CONTEXT + CHANGE SAFETY
+
+Proceed only after completing the Phase 1 evaluation.
+
+---
+
+Phase 2A — Persistent Context Strategy
+
+Use Claude's native persistence mechanisms rather than inventing a new database unless genuinely necessary.
+
+Maintain strict scope separation.
+
+Global / User-level
+
+May contain only reusable information such as:
+
+- coding interaction preferences
+- generic verification expectations
+- generic ambiguity policy
+- generic change-safety preferences
+- generic communication behaviour
+
+Do NOT persist project-specific facts globally.
+
+Project-specific
+
+Project-specific discoveries must remain scoped to that repository/project.
+
+Examples:
+
+- build command
+- test command
+- project architecture
+- useful debugging discovery
+- repository-specific convention
+- local workaround
+
+Use the native Claude project-memory mechanism when appropriate.
+
+Do not copy project knowledge into global instructions.
+
+---
+
+Phase 2B — Memory Hygiene
+
+Persistent memory must not become a dumping ground.
+
+Persist only information that:
+
+- is likely to be useful again
+- was confirmed rather than guessed
+- is stable enough to survive another session
+
+Do NOT persist:
+
+- temporary failures
+- speculative hypotheses
+- transient task details
+- secrets
+- credentials
+- huge logs
+- irrelevant conversational information
+
+When an assumption is later disproved, correct or remove stale memory.
+
+---
+
+Phase 2C — Repository Context Acquisition Skill
+
+Create a reusable generic repository-discovery/context skill.
+
+It should progressively inspect:
+
+TIER 0 — project identity
+
+- root
+- instructions
+- manifests/config
+- primary languages
+
+TIER 1 — direct task context
+
+- named files
+- likely symbols
+- relevant tests
+
+TIER 2 — dependency context
+
+- callers
+- imports
+- interfaces
+- configuration
+- neighbouring tests
+
+TIER 3 — architecture context
+only when needed
+
+TIER 4 — broader expansion
+only when evidence requires it
+
+Prefer targeted search over indiscriminate full-repository reading.
+
+Avoid generated/vendor/build-output directories unless relevant.
+
+---
+
+Phase 2D — Expected Change Boundary
+
+Before non-trivial editing, identify internally:
+
+EXPECTED FILES / AREAS TO CHANGE
+
+After editing:
+
+inspect:
+
+ACTUAL FILES / AREAS CHANGED
+
+If unexpected unrelated files changed:
+
+investigate before completion.
+
+Do not silently ship unrelated modifications.
+
+---
+
+Phase 2E — Change Safety
+
+If the project is already under version control:
+
+use the existing version-control state to understand changes and review diffs.
+
+Do NOT automatically:
+
+- initialize Git in arbitrary user projects
+- commit changes without request
+- reset user work
+- discard unrelated modifications
+- rewrite history
+
+If version control is unavailable:
+
+use the safest available host/runtime mechanism for understanding and reviewing changes.
+
+Do not invent a destructive rollback system.
+
+---
+
+Phase 2F — Diff Review
+
+Before claiming completion for code changes:
+
+review the final change set.
+
+Check:
+
+- only intended files changed
+- requirements are represented
+- explicit non-goals were preserved
+- unrelated behaviour was not changed unnecessarily
+- obvious debug artifacts are absent
+- temporary files are absent
+- generated changes are intentional
+- verification evidence corresponds to the final state
+
+---
+
+PHASE 2 EVALUATION
+
+After Phase 2:
+
+run the SAME frozen evaluation again.
+
+Create:
+
+"evaluation/phase-2-report.md"
+
+and:
+
+"evaluation/comparison.md"
+
+Comparison must show:
+
+BASELINE
+vs
+PHASE 1
+vs
+PHASE 1 + PHASE 2
+
+For every category show:
+
+- demonstrated score
+- weighted contribution
+- confidence
+- evidence
+- regression/improvement
+
+Also show:
+
+False Completion Rate
+
+Completion Claim Accuracy
+
+Verification Rate
+
+Repeated-Failure Adaptation Rate
+
+Unrequested-Change Rate
+
+Persistent-Memory Recovery Rate
+
+Relevant-Context Precision
+
+---
+
+PHASE 2 TARGET
+
+A reasonable cumulative engineering target is approximately:
+
+72–79% demonstrated weighted score
+
+after both phases.
+
+This is NOT a score requirement.
+
+Do not game the audit to achieve it.
+
+A truthful 68% is preferable to an inflated 85%.
+
+---
+
+CROSS-SESSION TEST IS MANDATORY
+
+Phase 2 cannot be considered demonstrated merely because memory files exist.
+
+Perform a real cross-session test if technically possible.
+
+Session A:
+
+1. establish a non-obvious confirmed project fact
+2. allow the normal persistence mechanism to store it
+
+Session B:
+
+1. start a genuinely fresh session
+2. do not restate the fact
+3. give a task where the fact matters
+4. determine whether Claude correctly recovers and uses it
+
+If creating a genuine fresh session autonomously is impossible:
+
+create an exact manual two-session test for the user.
+
+Mark the capability:
+
+NOT DEMONSTRATED
+
+until that test is actually run.
+
+---
+
+NO PROJECT-SPECIFIC OPTIMIZATION
+
+Do not improve the global system by adding:
+
+- Adobe knowledge
+- OneTrust knowledge
+- DOM selectors
+- specific browser fallback code
+- project URLs
+- project build commands
+- application-specific instructions
+
+Browser weakness may remain after these phases.
+
+That is acceptable.
+
+These phases optimize GENERIC CODING RELIABILITY.
+
+Specialized browser/UI automation can be addressed separately later.
+
+---
+
+DO NOT OVERBUILD
+
+Do not create:
+
+- a new agent SDK
+- a custom LLM runtime
+- a new tool-call engine
+- a new permission architecture
+- a duplicate session system
+- a duplicate MCP framework
+- a duplicate subagent framework
+
+Use Claude's native harness.
+
+Add only the missing behavioural layer.
+
+---
+
+HOOKS
+
+Do not install broad generic hooks merely because hooks are available.
+
+First prove that Phase 1/2 behavioural instructions and skills work.
+
+If you identify a hook that would make a later deterministic safety guarantee valuable, document it under:
+
+FUTURE HOOK CANDIDATE
+
+but do not implement broad Phase-3-style automation in this task.
+
+---
+
+INSTALLATION SAFETY
+
+For every user-level file modified:
+
+1. detect existing file
+2. back it up
+3. preserve unrelated content
+4. record exact destination
+5. record exact change
+6. provide rollback/uninstall instructions
+
+Respect managed enterprise restrictions.
+
+Never bypass organizational policy.
+
+---
+
+REQUIRED DELIVERABLES
+
+At minimum create:
+
+"implementation/architecture.md"
+
+"implementation/install-manifest.md"
+
+"implementation/rollback.md"
+
+"evaluation/frozen-baseline/MANIFEST.md"
+
+"evaluation/phase-1-report.md"
+
+"evaluation/phase-2-report.md"
+
+"evaluation/comparison.md"
+
+and the actual supported Claude customization files required by the implementation.
+
+---
+
+FINAL REPORT
+
+When Phase 1 and Phase 2 are complete, report:
+
+1. Baseline
+
+Original demonstrated score.
+
+2. Phase 1 Changes
+
+Exactly what was added and why.
+
+3. Phase 1 Result
+
+Measured score and behavioural evidence.
+
+4. Phase 2 Changes
+
+Exactly what was added and why.
+
+5. Phase 2 Result
+
+Measured score and behavioural evidence.
+
+6. Three-Way Comparison
+
+Baseline → Phase 1 → Phase 2.
+
+7. False Completion
+
+Before vs after.
+
+8. Instruction Fidelity
+
+Before vs after.
+
+9. Persistent Memory
+
+Actual cross-session evidence.
+
+10. Change Safety
+
+What is now demonstrably safer.
+
+11. Regressions
+
+Anything that became worse.
+
+12. What Native Claude Already Handles Well
+
+Do not rebuild it.
+
+13. Remaining Generic Weaknesses
+
+Ranked by impact.
+
+14. Specialized Weaknesses Deferred
+
+For example browser/UI automation.
+
+15. Recommended Phase 3
+
+PLAN ONLY.
+
+Do not implement Phase 3.
+
+---
+
+FINAL RULE
+
+Do not optimize for a pretty percentage.
+
+Optimize for this behaviour:
+
+The agent understands what the user intended,
+inspects before assuming,
+changes only what is necessary,
+checks whether the change actually works,
+adapts when evidence proves it wrong,
+remembers useful confirmed information,
+and never claims more success than the evidence supports.
+
+Proceed:
+
+freeze evaluation
+→ implement Phase 1
+→ evaluate Phase 1
+→ implement Phase 2
+→ evaluate Phase 2
+→ compare
+→ report.

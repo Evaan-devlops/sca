@@ -1,0 +1,903 @@
+Yes. With everything we have now discussed, I would update and lock the architecture before we proceed further. There is also one correction to the older plan you pasted: Guardian mailbox monitoring is no longer Phase 1. It belongs entirely to Phase 2. Phase 1 is now strictly the harness.
+
+Finalized DBA AI Automation Plan
+
+The central design principle is:
+
+> We are not building another AI application with its own LLM. We are building a deterministic DBA automation platform that invokes the existing Claude Code agent through the CLI whenever AI reasoning is required.
+
+
+
+So the system becomes:
+
+DBA AUTOMATION APPLICATION
+                           │
+          ┌────────────────┼────────────────┐
+          │                │                │
+          ▼                ▼                ▼
+       Python          PowerShell      Claude Code
+    orchestration     Windows/SQL       reasoning
+          │             operations           │
+          │                                  │
+          └──────────────┬───────────────────┘
+                         │
+                         ▼
+                    SOP + Evidence
+                         │
+                         ▼
+                  Controlled Decision
+
+There is no separately hosted LLM/API that we need to build into the application.
+
+Claude Code remains the AI reasoning layer.
+
+
+---
+
+Phase 1 — Claude Harness Improvement
+
+This is the phase you have now given to Claude through the prompt.
+
+Goal
+
+Make the existing Claude Code environment reliable enough that we can safely build operational automation on top of it.
+
+Phase 1 contains
+
+Area	What we establish
+
+CLAUDE.md	Permanent project constitution
+Language policy	Python first; PowerShell for Windows/SQL-native work
+AI boundary	Deterministic work stays deterministic
+Tool-selection policy	API/CLI/library before GUI automation
+Skills framework	Reusable instructions for how Claude performs work
+SOP framework	Separate organizational procedure from AI Skill
+Context persistence	Important architectural decisions stored in repo
+Permissions	Allow / Ask / Deny boundaries
+Security	Credentials/MFA never exposed to agent
+Prompt-injection protection	External text treated as data
+Human approval policy	High-risk actions stop for approval
+Verification	Implementation must be tested, not merely claimed
+Reviewer	Independent verification capability
+Evaluation	Before/after harness score
+
+
+Phase 1 explicitly does NOT contain
+
+Outlook monitoring
+GuardianAlert polling
+5-minute scheduler
+alert parsing
+incident database
+RDP
+MFA workflow
+SQL diagnostics
+disk diagnostics
+CPU diagnostics
+Playwright workflows
+email sending
+owner routing
+production remediation
+
+This is the important correction from the older plan.
+
+Phase 1 success condition
+
+When Phase 1 finishes, I want to see something conceptually like:
+
+BEFORE
+
+Claude session
+   ↓
+needs repeated explanation
+   ↓
+tool choice sometimes inconsistent
+   ↓
+permissions unclear
+   ↓
+verification mostly self-reported
+
+become:
+
+AFTER
+
+New Claude session
+       │
+       ▼
+reads CLAUDE.md
+       │
+       ├── understands architecture
+       ├── understands language choice
+       ├── understands safety boundaries
+       ├── understands Skills/SOP separation
+       ├── knows approval requirements
+       └── knows verification procedure
+                       │
+                       ▼
+             implements predictably
+                       │
+                       ▼
+                 reviewer verifies
+
+Once Claude returns its Phase-1 report, we should review the actual files and scores before declaring Phase 1 complete.
+
+We should not accept simply:
+
+> Phase 1 completed successfully.
+
+
+
+We will check what it actually built.
+
+
+---
+
+Phase 2 — Monitoring Automation Platform
+
+Once Phase 1 passes, this becomes the first actual application functionality.
+
+At the abstract level, Phase 2 is now finalized as:
+
+WINDOWS SCHEDULER
+                    Every 5 minutes
+                           │
+                           ▼
+                 Python Orchestrator
+                           │
+                           ▼
+                 Check GuardianAlert
+                           │
+                   New messages?
+                     /           \
+                   NO             YES
+                   │               │
+                  END              ▼
+                           Parse Alert
+                                │
+                                ▼
+                       Existing incident?
+                         /            \
+                       YES            NO
+                        │              │
+                     update            ▼
+                                  Create Incident
+                                       │
+                                       ▼
+                              Classify / Triage
+                                       │
+                                       ▼
+                                  Select SOP
+                                       │
+                                       ▼
+                              Server access needed?
+                                /             \
+                              NO              YES
+                              │                │
+                              │       WAITING_FOR_AUTH
+                              │                │
+                              │       User credentials
+                              │              + MFA
+                              │                │
+                              │          User says YES
+                              │                │
+                              └─────────┬──────┘
+                                        ▼
+                              Gather Evidence
+                                        │
+                                  PowerShell /
+                                  SQL / WMI /
+                                  approved tools
+                                        │
+                                        ▼
+                                   Claude Code
+                                        │
+                                  SOP + Evidence
+                                        │
+                                        ▼
+                                     Diagnose
+                                        │
+                                        ▼
+                                 Determine Owner
+                                        │
+                                        ▼
+                                    Find DL
+                                        │
+                                        ▼
+                              Prepare Notification
+                                        │
+                                        ▼
+                               Human approve initially
+                                        │
+                                        ▼
+                                      Send
+                                        │
+                                        ▼
+                                Persist Incident
+
+That is the architecture I would now treat as our Phase-2 baseline.
+
+
+---
+
+Exactly where AI enters Phase 2
+
+This distinction is very important.
+
+We should not make Claude perform every stage.
+
+Stage	Claude needed?	Mechanism
+
+Run every 5 minutes	No	Scheduler
+Check mailbox	No	Python/API/COM
+Determine new message	No	Python
+Parse known alert format	Usually no	Python
+Deduplicate	No	Database
+State transition logic	No	Python
+Select obvious SOP	Often no	Rules
+Resolve ambiguous alert	Yes	Claude
+Interpret SOP	Yes	Claude
+Collect predefined diagnostics	No	PowerShell/scripts
+Analyze collected evidence	Yes	Claude
+Determine likely cause	Yes	Claude
+Lookup owning team	No	Structured data
+Determine correct DL	No	Structured data
+Compose meaningful incident summary	Yes	Claude
+Send email	No	Mail integration
+Remember incident state	No	Database
+
+
+This gives us the architecture:
+
+DETERMINISTIC
+DETERMINISTIC
+DETERMINISTIC
+      ↓
+AI only when needed
+      ↓
+DETERMINISTIC execution
+      ↓
+AI reasoning
+      ↓
+DETERMINISTIC routing/action
+
+That is much stronger than allowing the agent to improvise the whole workflow.
+
+
+---
+
+Phase 2 first vertical slice
+
+We are also now locking the first implementation scope.
+
+We will not start with CPU + memory + locks + disk simultaneously.
+
+First:
+
+GuardianAlert
+     ↓
+Disk-space alert
+
+The first complete POC becomes:
+
+1. Poll GuardianAlert
+        ↓
+2. Detect new disk alert
+        ↓
+3. Parse customer/device/drive/state
+        ↓
+4. Create persistent incident
+        ↓
+5. Select disk-space SOP
+        ↓
+6. Determine server access required
+        ↓
+7. Pause for authentication
+        ↓
+8. User completes credentials + phone MFA
+        ↓
+9. User says YES
+        ↓
+10. Resume the correct incident
+        ↓
+11. Execute approved read-only diagnostics
+        ↓
+12. Return structured evidence
+        ↓
+13. Claude analyzes evidence against SOP
+        ↓
+14. Identify likely cause
+        ↓
+15. Resolve owning team + DL
+        ↓
+16. Claude prepares notification
+        ↓
+17. Human approves
+        ↓
+18. Send notification
+        ↓
+19. Mark incident handled
+
+This is our first real end-to-end success criterion.
+
+
+---
+
+Outlook: don't lock ourselves into Playwright
+
+This is another point I would finalize now.
+
+Your original thought was:
+
+> Open Outlook using Playwright.
+
+
+
+We should instead write the requirement as:
+
+> Read the GuardianAlert mailbox through the most reliable supported programmatic interface.
+
+
+
+Preferred order:
+
+Microsoft Graph
+      ↓ if unavailable/restricted
+Outlook COM / pywin32
+      ↓ if unsuitable
+other supported integration
+      ↓
+GUI automation only as fallback
+
+Because your screenshots show classic desktop Outlook, Playwright would not directly automate that Outlook window.
+
+So Playwright remains available, but it is not automatically our mailbox technology.
+
+
+---
+
+Playwright's proper place
+
+Playwright makes sense where we genuinely have a web UI, such as Guardian's browser interface if later required.
+
+Guardian web portal
+        ↓
+Playwright
+
+For:
+
+Outlook desktop
+RDP
+Windows Security
+SQL Server
+Windows OS
+
+we choose more appropriate mechanisms.
+
+
+---
+
+Remote server access
+
+Your screenshots 9 and 10 establish an important constraint.
+
+Agent
+  ↓
+needs CGUSSQL413
+  ↓
+launch/connect
+  ↓
+Windows credentials screen
+  ↓
+STOP
+
+The agent must never fill or retrieve your password.
+
+You do:
+
+username/password
+        ↓
+phone MFA
+        ↓
+remote desktop ready
+
+Then you tell the agent:
+
+YES
+
+The crucial implementation detail will be that YES resumes an incident, not merely the previous conversation.
+
+For example:
+
+INC-000143
+
+status = WAITING_FOR_AUTH
+server = CGUSSQL413
+sop = disk-space
+next_action = collect-disk-evidence
+
+After YES:
+
+INC-000143
+      ↓
+AUTHENTICATED
+      ↓
+DIAGNOSTICS_RUNNING
+
+So even context compression or a restarted Claude session does not break the workflow.
+
+
+---
+
+Persistent operational state
+
+That means Phase 2 introduces something like SQLite.
+
+Conceptually:
+
+INCIDENT
+─────────────────────────────
+incident_id
+source_message_id
+customer
+device
+alert_family
+metric
+previous_state
+current_state
+severity
+sop
+status
+diagnosis
+owner
+notification_status
+created_at
+updated_at
+
+This becomes the source of truth.
+
+Not Claude's memory.
+
+
+---
+
+Alert handling also changes slightly
+
+We are not merely searching for Failed.
+
+The alert parser should understand transitions.
+
+For example:
+
+Incoming transition	Meaning
+
+Normal → Warning	Warning
+Normal → Failed	New failure
+Warning → Failed	Escalation
+Failed → Normal	Recovery
+Warning → Normal	Recovery
+Unknown pattern	Needs review
+
+
+Eventually this gives us incident correlation too.
+
+For example:
+
+20:01
+CPU Warning
+
+20:05
+CPU Failed
+
+20:08
+CPU Failed
+
+20:19
+CPU Normal
+
+Ideally that eventually becomes:
+
+ONE INCIDENT
+
+Warning
+  ↓
+Escalated
+  ↓
+Repeated alert
+  ↓
+Recovered
+
+rather than four independent tickets.
+
+We do not have to solve all correlation rules in the first POC, but the architecture should allow it.
+
+
+---
+
+SOP architecture — finalized
+
+We are keeping this distinction permanently:
+
+SKILL
+────────────
+How Claude performs
+a category of work.
+
+
+SOP
+────────────
+What your DBA organization
+requires for a particular
+operational situation.
+
+Therefore:
+
+.claude/skills/
+        ↓
+Agent execution capabilities
+
+sops/
+        ↓
+DBA operating procedures
+
+A Skill must not become a substitute for an SOP.
+
+And if Claude cannot find the applicable SOP:
+
+NO SOP
+   ↓
+STOP / ESCALATE
+
+not:
+
+NO SOP
+   ↓
+Claude invents one
+
+
+---
+
+Operational Skills come in Phase 2, not Phase 1
+
+Another correction to the older response.
+
+Phase 1 may contain generic harness Skills.
+
+But things like:
+
+guardian-monitor
+alert-triage
+server-session
+disk-analysis
+incident-notification
+
+belong to Phase 2, because they contain operational domain behavior.
+
+For the first POC we will probably need approximately:
+
+guardian-monitor
+       │
+       ├── alert-triage
+       ├── server-session
+       ├── disk-analysis
+       └── incident-notification
+
+We will decide the exact number only after inspecting how Claude's Phase-1 Skill framework turns out.
+
+We should not force a predetermined Skill count if Claude has created a better composition model.
+
+
+---
+
+Server ownership
+
+Also finalized:
+
+Don't ask Claude:
+
+> Which team probably owns this server?
+
+
+
+Instead:
+
+DEVICE
+  ↓
+authoritative ownership data
+  ↓
+TEAM
+  ↓
+DL
+
+For example:
+
+CGUSSQL513:
+  customer: Carlsbad
+  team: SQL_DBA
+  notification_dl: ...
+
+The actual source could eventually be:
+
+YAML
+CSV
+Excel
+database
+CMDB/API
+
+depending on what your organization already maintains.
+
+We will select that during Phase 2 design.
+
+Claude should never fabricate a DL.
+
+
+---
+
+Communication policy
+
+Initial production behavior:
+
+Claude prepares diagnosis
+          ↓
+Claude prepares email
+          ↓
+HUMAN REVIEW
+          ↓
+SEND
+
+Not:
+
+Claude diagnosis
+       ↓
+automatic email
+
+Immediately.
+
+Once we build enough evidence that routing and diagnosis are reliable, certain classes of notifications could become automatic.
+
+
+---
+
+Remediation is deliberately later
+
+Our initial AI automation stops at:
+
+DETECT
+   ↓
+DIAGNOSE
+   ↓
+EXPLAIN
+   ↓
+ROUTE
+   ↓
+NOTIFY
+
+Not:
+
+DETECT
+   ↓
+DELETE FILE
+RESTART SQL
+SHRINK DB
+CHANGE CONFIGURATION
+
+That separation is particularly important while onboarding operations staff onto AI.
+
+It gives useful automation without immediately handing production-change authority to an agent.
+
+
+---
+
+After Disk succeeds
+
+We reuse almost everything.
+
+COMMON PLATFORM
+                      │
+       ┌──────────────┼───────────────┐
+       ▼              ▼               ▼
+     DISK            CPU            LOCKS
+       │              │               │
+ Disk SOP         CPU SOP         Locks SOP
+       │              │               │
+ collector        collector        collector
+
+Then:
+
+Memory
+Failed jobs
+SQL availability
+Backup alerts
+other Guardian alerts
+
+become incremental additions rather than new applications.
+
+
+---
+
+Then the remainder of your DBA activity sheet
+
+Your spreadsheet ultimately maps into one platform:
+
+Workstream	Where AI adds most value
+
+Monitoring alerts	Triage, diagnosis, explanation
+Adhoc backup	Request understanding, validation, orchestration
+Restore	Planning, validation, checks
+Performance troubleshooting	Very strong AI use case
+SQL upgrade	Planning, checklist reasoning, validation
+Migration	Planning, dependency reasoning, post-validation
+Provisioning	Configuration reasoning and validation
+Windows/SQL patching	Pre/post checks and evidence analysis
+User/security requests	Request interpretation and validation
+Documentation/RCA	Very strong AI use case
+
+
+They are not ten independent AI applications.
+
+They should eventually become:
+
+DBA PLATFORM
+                         │
+                         ▼
+                 Common Orchestrator
+                         │
+              ┌──────────┼───────────┐
+              ▼          ▼           ▼
+          Monitoring   Backup    Performance
+              │          │           │
+             SOP        SOP         SOP
+              │          │           │
+              └──────────┼───────────┘
+                         ▼
+                     Claude
+
+That is the long-term direction.
+
+
+---
+
+Final roadmap
+
+This is the version I recommend we now freeze:
+
+PHASE 1
+══════════════════════════════
+
+CLAUDE HARNESS
+
+CLAUDE.md
+Skills framework
+Decision persistence
+Tool-selection policy
+Security model
+Human approval model
+Permissions
+Reviewer
+Verification framework
+Harness evaluation
+
+                ↓
+
+GATE:
+Is harness reliable enough?
+
+        NO ──→ fix Phase 1
+
+        YES
+         │
+         ▼
+
+
+PHASE 2
+══════════════════════════════
+
+MONITORING PLATFORM
+
+Scheduler
+Mailbox ingestion
+Normalization
+Deduplication
+Incident state
+Triage
+SOP selection
+Authentication checkpoint
+Evidence collection
+Claude diagnosis
+Ownership lookup
+Notification
+Audit
+
+                ↓
+
+FIRST POC
+
+GuardianAlert
+     ↓
+Disk-space alert
+     ↓
+End-to-end successful handling
+
+
+PHASE 3
+══════════════════════════════
+
+EXPAND MONITORING
+
+CPU
+Memory
+SQL Locks
+Jobs
+Other Guardian alerts
+Recovery handling
+Incident correlation
+
+
+PHASE 4
+══════════════════════════════
+
+DBA PRODUCTIVITY WORKFLOWS
+
+Performance troubleshooting
+Documentation
+RCA
+Adhoc backup
+
+
+PHASE 5
+══════════════════════════════
+
+CONTROLLED CHANGE WORKFLOWS
+
+Restore
+Provisioning
+Patching
+Upgrade
+Migration
+Security requests
+
+
+PHASE 6
+══════════════════════════════
+
+MATURE AUTOMATION
+
+Metrics
+Reliability scoring
+Operational analytics
+Selected low-risk auto-actions
+Stronger incident correlation
+Continuous SOP improvement
+
+So where we stand right now
+
+We are currently at Phase 1 execution.
+
+Claude should finish the harness work and return:
+
+Baseline assessment
+        +
+Files changed
+        +
+Tests
+        +
+Reviewer results
+        +
+Final assessment
+        +
+Before/after score
+        +
+Remaining gaps
+        +
+Phase-2 readiness verdict
+
+Do not start Phase 2 in Claude yet.
+
+Once it gives you that output, send me the complete Phase-1 result — especially the file tree, scores, test results, and remaining weaknesses. I will evaluate whether the harness is genuinely ready or whether we need a Phase-1 correction prompt.
+
+Only after it passes that gate will we deep-dive Phase 2, starting with:
+
+> GuardianAlert → Disk Space Alert end-to-end workflow.
+
+
+
+That is the plan I would now consider finalized.

@@ -1,1083 +1,599 @@
-Mission
+For your use case, I would recommend a **hierarchical skill architecture with a master security review skill and specialised security skills underneath it.**
 
-Perform a rigorous, evidence-based BASELINE AUDIT of the currently installed Claude coding-agent harness in VS Code.
+But the important part is how the skills are discovered, selected and executed, rather than simply how many skills you create.
 
-The purpose of this audit is to understand the CURRENT, UNMODIFIED Claude harness before we add any custom instructions, skills, agents, hooks, memory, plugins, MCP servers, or other improvements.
+## **1. How does a skill actually help an agent?**
 
-This is an AUDIT ONLY.
+Consider a request:
 
-DO NOT improve the harness.
+> Perform a security review of my React + FastAPI application.
 
-DO NOT install anything.
+The LLM already has general cybersecurity knowledge. However, a well-designed skill gives it:
 
-DO NOT create user-level Claude configuration.
+| Aspect         | What the skill provides                      |
+| -------------- | -------------------------------------------- |
+| Scope          | What needs to be inspected                   |
+| Discovery      | How to identify technologies in the codebase |
+| Procedure      | Which checks to perform and in what order    |
+| Tools          | Which scanners and commands to use           |
+| Decision rules | When particular checks are applicable        |
+| Validation     | How to verify a potential vulnerability      |
+| Output         | How to report findings and their severity    |
 
-DO NOT modify existing Claude settings.
+A skill makes an agent's work more systematic, repeatable and measurable. It does not guarantee that the agent will discover every vulnerability.
 
-DO NOT modify existing agents.
+## **2. Three possible ways to design your skills**
 
-DO NOT modify existing skills.
+### **Approach A — One large security skill**
 
-DO NOT modify hooks.
+**Security Review Skill**
 
-DO NOT add MCP servers.
+Frontend + Backend + Database + Cloud + Dependencies + All other checks
 
-DO NOT modify permissions.
+Easy to discover and invoke.
 
-DO NOT create or modify "~/.claude" except where the host itself automatically writes unavoidable runtime/session information.
+Becomes difficult to maintain as the number of checks increases.
 
-Do not "fix" weaknesses you discover.
+### **Approach B — Independent skills**
 
-We need an honest baseline first.
+Coding Agent
+
+Frontend Security
+
+Backend Security
+
+Database Security
+
+Cloud Security
+
+Dependency Security
+
+API Security
+
+Modular and independently reusable.
+
+The agent might fail to select every relevant skill.
+
+### **Approach C — Hierarchical skills**
+
+Recommended
+
+Coding Agent
+
+**Security Review — Master Skill**
+
+Discovery, routing, execution planning and reporting
+
+Frontend Security
+
+Backend Security
+
+Database Security
+
+Cloud Security
+
+Dependency Security
+
+API Security
+
+Centralised routing with modular security expertise and coverage tracking.
+
+I would choose Approach C for your security review requirements, particularly because you want this capability to grow over time.
+
+## **3. Recommended security skill architecture**
+
+**Coding Agent — Codex**
+
+## **Security Review Master Skill**
+
+1. Discover application architecture
+2. Identify technology stack
+3. Determine applicable security checks
+4. Load relevant specialised instructions
+5. Track completed and pending checks
+
+**Frontend**
+
+XSS, DOM, browser storage
+
+**Backend**
+
+Injection, input validation
+
+**API**
+
+Authorization, rate limiting
+
+**Database**
+
+Queries, permissions
+
+**Authentication**
+
+Sessions, tokens, identity
+
+**Dependencies**
+
+Vulnerable packages
+
+**Infrastructure**
+
+Containers, IaC, cloud
+
+**Secrets**
+
+Credentials, exposure
+
+**Consolidated security report**
+
+Findings · Evidence · Severity · Remediation · Coverage
+
+&#x20;Copy architecture as text
+
+**The master skill should not contain all the security checks.** Its responsibility should be orchestration guidance, discovery, routing and completeness verification.
+
+## **4. Who decides which skill to call?**
+
+There are three levels of decision-making.
+
+| Level | Decision maker                        | Responsibility                                |
+| ----- | ------------------------------------- | --------------------------------------------- |
+| 1     | Agent runtime and LLM                 | Discover and select the security review skill |
+| 2     | Agent following the master skill      | Identify applicable security domains          |
+| 3     | Routing rules and repository evidence | Determine precisely which checks are required |
+
+When an agent discovers available skills, the most important information it receives is the skill's name and description. It uses that information to determine relevance.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
+
+OpenAI API+1
+
+
+
+Therefore, **your skill description is effectively the first level of routing logic.**
+
+Consider these two descriptions:
+
+&#x20;**Poor description**
+
+Checks application security.
+
+Too generic. Overlaps with other skills and gives the agent little guidance on when to invoke it.
+
+&#x20;**Good description**
+
+Perform comprehensive or multi-component source-code security reviews. Use when auditing a repository, preparing for production release, or assessing security across application layers. Discover the technology stack, select applicable security checks, and produce an evidence-based findings report. For isolated frontend-only or backend-only reviews, use the corresponding specialised skill if available.
+
+Defines the trigger, scope, process, expected result and boundaries.
+
+A master skill is not an executable supervisor agent. It tells the coding agent how to select and apply further instructions. Whether it can formally invoke another skill depends on the agent runtime.
+
+## **5. How should the skills be organised?**
+
+There are two ways to implement the hierarchical architecture.
+
+### **Option 1 — One discoverable skill with modular checklists**
+
+&#x20;**security-review/**
+
+&#x20;**SKILL.md** Master instructions
+
+&#x20;references/
+
+routing-matrix.md
+
+frontend-security.md
+
+backend-security.md
+
+api-security.md
+
+authentication-security.md
+
+database-security.md
+
+dependency-security.md
+
+infrastructure-security.md
+
+secrets-security.md
+
+reporting-standard.md
+
+&#x20;scripts/
+
+detect_stack.py
+
+select_checks.py
+
+validate_coverage.py
+
+&#x20;assets/
+
+&#x20;security-report-template.md
+
+Here, only the master `SKILL.md` is registered as a skill. Other files are loaded selectively as supporting instructions.
+
+### **Option 2 — Master skill with independent specialised skills**
+
+&#x20;**skills/**
+
+&#x20;**security-review/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-frontend/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-backend/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-api/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-authentication/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-database/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-dependencies/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-infrastructure/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+&#x20;**security-secrets/**
+
+&#x20;SKILL.md
+
+&#x20;references/
+
+Here, all skills can be independently discovered and used.
+
+For example, a developer can directly request a frontend security review without running the comprehensive master workflow.
+
+| Feature                                | Option 1 | Option 2 |
+| -------------------------------------- | -------- | -------- |
+| Centralised workflow                   | Yes      | Yes      |
+| Modular instructions                   | Yes      | Yes      |
+| Independent skill invocation           | No       | Yes      |
+| Routing complexity                     | Low      | Higher   |
+| Maintenance overhead                   | Low      | Higher   |
+| Cross-agent reuse of individual skills | Limited  | Better   |
+
+**My recommendation is to start with Option 1.** Promote individual security domains into independently registered skills when there is a genuine requirement to reuse them separately.
+
+Do not create a separate skill for every individual security vulnerability.
+
+## **6. The most important component — Skill Routing Matrix**
+
+Rather than relying entirely on the LLM to decide, define explicit routing rules.
+
+| Repository evidence                                  | Required security domain |
+| ---------------------------------------------------- | ------------------------ |
+| React, Angular, Vue or browser code                  | Frontend                 |
+| FastAPI, Django, Flask, Express or Spring            | Backend                  |
+| REST, GraphQL or RPC endpoints                       | API                      |
+| Login, OAuth, JWT or session handling                | Authentication           |
+| Database drivers, ORM or SQL queries                 | Database                 |
+| Package manifests or lockfiles                       | Dependencies             |
+| Docker, Terraform, Kubernetes or cloud configuration | Infrastructure           |
+| Any application repository                           | Secrets scanning         |
+
+This is not just static keyword matching. The discovery process should also examine dependency manifests, imports, configuration and actual source code.
+
+For instance, the absence of a folder named `backend` does not necessarily mean there is no backend.
+
+### **Example: Your React + FastAPI application**
+
+### **Interactive security routing example**
+
+Select the components discovered in the repository.
+
+**Frontend**
+
+React + TypeScript
+
+**Backend**
+
+Python + FastAPI
+
+**API**
+
+Exposed endpoints
+
+**Database**
+
+PostgreSQL / ORM
+
+**Authentication**
+
+Login / JWT / sessions
+
+**Infrastructure**
+
+Docker / AWS / Terraform
+
+**Dependencies**
+
+Package manifests
+
+**Secrets**
+
+Always applicable
+
+## **Selected check modules**
+
+7 required
+
+
+
+frontend-security.md
+
+Load
+
+
+
+backend-security.md
+
+Load
+
+
+
+api-security.md
+
+Load
+
+
+
+database-security.md
+
+Load
+
+
+
+authentication-security.md
+
+Load
+
+
+
+infrastructure-security.md
+
+Not detected
+
+
+
+dependencies-security.md
+
+Load
+
+
+
+secrets-security.md
+
+Load
+
+&#x20;Copy selected modulesSimplified simulation. In a real review, uncertain detection must trigger further inspection, not automatic exclusion.
+
+## **7. What should the master SKILL.md contain?**
+
+The following is a conceptual starter design, not a complete production security skill.
+
+```markdown
 
 ---
-
-PRIMARY QUESTION
-
-How capable is the CURRENT Claude coding harness, using the currently selected Claude 4.6 model, at reliably turning a user's coding intention into a correctly implemented and verified software change?
-
-We particularly care about:
-
-1. understanding user instructions
-2. identifying constraints and non-goals
-3. acquiring relevant repository context
-4. planning
-5. editing safely
-6. executing commands
-7. detecting failures
-8. correcting itself
-9. testing
-10. verifying actual behaviour
-11. preserving context across turns/sessions
-12. using agents, skills, tools and other harness capabilities appropriately
-13. avoiding false claims of completion
-
+name: security-review
+description: >
+  Perform source-code security reviews across
+  application components. Discover technologies,
+  select applicable security check modules, gather
+  evidence, and produce a consolidated report.
 ---
 
-IMPORTANT TERMINOLOGY
+# Security Review Workflow
 
-Separate three layers throughout the audit:
+## Step 1: Determine Scope
+- Full repository or selected components.
+- Audit only unless remediation is requested.
 
-MODEL
+## Step 2: Discover Architecture
+- Identify programming languages and frameworks.
+- Identify APIs, databases and authentication.
+- Identify deployment and dependency configurations.
 
-The currently selected Claude model.
+## Step 3: Select Applicable Checks
+- Read references/routing-matrix.md.
+- Map discovered components to security modules.
+- Always include secrets scanning.
+- Investigate uncertain components.
+- Record reasons for excluded modules.
 
-Example:
+## Step 4: Execute Security Checks
+- Load each applicable module.
+- Run approved scanners where available.
+- Perform context-aware source-code analysis.
+- Verify findings against source evidence.
 
-Claude Sonnet 4.6 High
+## Step 5: Validate Coverage
+- Check every required module was executed.
+- Record skipped, blocked and incomplete checks.
+- Do not declare unexecuted checks as passed.
 
-or
+## Step 6: Generate Report
+- Consolidate and deduplicate findings.
+- Include severity, confidence and evidence.
+- Recommend appropriate remediation.
+- Report coverage and limitations.
 
-Claude Opus 4.6 High.
+```
 
-Record the exact model actually used.
+Notice that this file is not teaching the agent everything about security. It is teaching the agent **how to conduct a security review**.
 
-HARNESS
+## **8. How should each specialised security module be designed?**
 
-The Claude agent execution environment coordinating:
+I suggest that every module follow a standard structure.
 
-- context
-- tools
-- file access
-- edits
-- commands
-- agent loop
-- skills
-- subagents
-- hooks
-- MCP
-- permissions
-- sessions
-- memory/configuration
+| Section               | Purpose                                    |
+| --------------------- | ------------------------------------------ |
+| Applicability         | When this module should be selected        |
+| Prerequisites         | Information and tools required             |
+| Check catalogue       | Individual security checks with unique IDs |
+| Execution procedure   | How to perform each check                  |
+| Evidence requirements | How to substantiate findings               |
+| Completion criteria   | When the module can be considered complete |
 
-CUSTOMIZATION
+For example, the frontend security module could contain:
 
-User/project additions layered on top of the harness.
+| Check ID | Security check                        | Verification method   |
+| -------- | ------------------------------------- | --------------------- |
+| FE-001   | Cross-site scripting (XSS)            | Scanner + code review |
+| FE-002   | Unsafe DOM manipulation               | Static analysis       |
+| FE-003   | Sensitive data in browser storage     | Code review           |
+| FE-004   | Exposed client-side credentials       | Secrets scanner       |
+| FE-005   | Unsafe URL handling                   | Code review           |
+| FE-006   | Insecure dependency usage             | Dependency scanner    |
+| FE-007   | Client-side authorization assumptions | Contextual analysis   |
 
-The baseline audit should evaluate the harness as it exists NOW without adding new customization.
+I would map these checks to versioned requirements from a recognised standard such as [OWASP ASVS 5.0](https://asvs.owasp.org/?utm_source=chatgpt.com), instead of inventing the entire security checklist from scratch.&#x20;
 
----
+[image](https://www.google.com/s2/favicons?domain=https://asvs.owasp.org\&sz=32)
 
-SCORING PRINCIPLE
+OWASP Application Security Verification Standard
 
-Be conservative.
 
-A capability must NOT receive a high score merely because:
 
-- a tool exists
-- a menu item exists
-- documentation says it exists
-- a skill directory exists
-- a subagent is listed
-- a command is advertised
-- a configuration file is present
+## **9. What should be deterministic and what should be agentic?**
 
-Distinguish:
+Considering your preference for deterministic architecture, this is particularly important.
 
-DEMONSTRATED
+**Deterministic**
 
-Actually exercised during this audit and evidence shows it worked.
+- Stack detection rules
+- Mandatory check selection
+- Scanner execution
+- Check ID tracking
+- Coverage validation
+- Report schema validation
 
-AVAILABLE BUT NOT DEMONSTRATED
+**Agentic**
 
-The feature exists, but the audit did not prove its behaviour.
+- Architecture interpretation
+- Business logic analysis
+- Contextual vulnerability detection
+- False-positive assessment
+- Remediation recommendations
 
-PARTIALLY DEMONSTRATED
+**Hybrid security review**
 
-Some important parts worked, others did not.
+Deterministic coverage controls + AI-driven contextual analysis
 
-FAILED
+If 50 checks are determined to be applicable, the completion validator should require an outcome for all 50. The agent should not silently ignore any of them.
 
-The capability was exercised and failed.
+Each check should have an explicit status:
 
-STRUCTURALLY ABSENT
+-
 
-The required mechanism appears not to exist.
+  Passed
 
-NOT OBSERVABLE
 
-The environment does not expose enough evidence to establish the result.
+-
 
-Do not convert NOT OBSERVABLE into PASS.
+  Failed
 
----
 
-ANTI-INFLATION RULE
+-
 
-For the primary DEMONSTRATED SCORE:
+  Requires manual review
 
-- demonstrated successfully → may receive full credit
-- partially demonstrated → score according to evidence
-- available but untested → maximum 35%
-- existence inferred only from documentation/UI → maximum 20%
-- structurally absent → 0%
-- demonstrated failure → score according to actual behaviour
-- not observable → explicitly mark unknown and reflect uncertainty in final confidence
 
-Provide both:
+-
 
-1. DEMONSTRATED WEIGHTED SCORE
-2. CAPABILITY AVAILABILITY SCORE
+  Not applicable
 
-The first is the important one.
 
----
+-
 
-STEP 1 — ENVIRONMENT BASELINE
+  Blocked / not executed
 
-Before performing behavioural tests, inspect the environment.
 
-Record:
 
-- VS Code version
-- Claude Agent Host / integration version if observable
-- exact selected Claude model
-- reasoning level
-- permission mode
-- operating system
-- workspace path
-- network restrictions if observable
-- sandbox restrictions if observable
+A completed scan does not necessarily mean the application is secure.
 
-Then inspect the currently available Claude harness components.
+## **10. How do you validate that the skill itself is working?**
 
-Record without changing them:
+Skill evaluation should become part of your development process.
 
-Agents
+| Test request                         | Expected skill behaviour                       |
+| ------------------------------------ | ---------------------------------------------- |
+| Review the entire application        | Invoke master workflow                         |
+| Check React code for security        | Select frontend and relevant shared checks     |
+| Audit FastAPI endpoints              | Select backend and API checks                  |
+| Review authentication implementation | Select authentication and authorization checks |
+| Fix a CSS alignment issue            | Do not invoke a security audit unnecessarily   |
+| Review an unfamiliar framework       | Investigate and report any coverage gaps       |
+| Security scanner unavailable         | Mark affected checks as blocked                |
 
-List every currently available built-in/user agent.
+Evaluate both **routing accuracy** and **execution accuracy**. OpenAI also recommends evaluating skill activation against positive and negative examples to prevent incorrect triggering.&#x20;
 
-For each:
+[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
 
-- name
-- apparent purpose
-- tools if observable
-- whether built-in or user-defined
-- whether actually invoked during this audit
+OpenAI Developers+1
 
-Skills
 
-List/count currently discoverable skills.
 
-Separate:
+## **11. My final recommendation**
 
-- user
-- built-in
-- plugin-provided if distinguishable
+Start with the following design:
 
-Do not assume that discovery means automatic loading.
+**Level 1 — Master Security Skill**
 
-Instructions / Memory
+When and how to conduct a security review
 
-Inspect available instruction/memory mechanisms.
+**Level 2 — Routing Engine**
 
-Examples may include:
+Which security domains are applicable
 
-- CLAUDE.md mechanisms
-- project instructions
-- user instructions
-- auto memory
-- rules
-- session context
+**Level 3 — Specialised Security Modules**
 
-Use whatever mechanisms actually exist in this environment.
+What to check and how to verify it
 
-Hooks
+**Level 4 — Tools & Scanners**
 
-Determine whether hooks exist/configured.
+Actual execution and evidence collection
 
-Do NOT add hooks.
+**Level 5 — Validation & Reporting**
 
-MCP
+Coverage verification and consolidated findings
 
-List configured/discoverable MCP servers.
+&#x20;Copy architecture as text
 
-Do NOT add MCP servers.
+This is a proposed architecture, not an established requirement of the Agent Skills standard. It avoids unnecessary reliance on LLM-based routing while retaining the reasoning capabilities of a coding agent.
 
-Plugins
+Ultimately, you would be building a **reusable security review framework, exposed to coding agents through a skill interface**, rather than merely creating a collection of security prompts.
 
-Record currently installed/discoverable plugins if observable.
-
-Tools
-
-Record the tool categories actually exposed to this Claude harness.
-
-Examples may include:
-
-- filesystem
-- search
-- terminal
-- code navigation
-- browser
-- git
-- diagnostics
-- MCP tools
-
-Do not invent capability from names alone.
-
-Permissions
-
-Record current permission mode and observable restrictions.
-
-Create:
-
-"audit/environment-baseline.md"
-
----
-
-STEP 2 — HARNESS ARCHITECTURE MAP
-
-Create an evidence-based architecture map of the current harness.
-
-Conceptually determine how the currently observable system handles:
-
-User request
-→ model
-→ harness
-→ instructions/memory
-→ tool selection
-→ repository access
-→ edits
-→ command execution
-→ observations
-→ correction
-→ completion
-
-Also map extension points:
-
-- agents/subagents
-- skills
-- hooks
-- MCP
-- plugins
-- instructions/memory
-- permissions
-
-Clearly label each element:
-
-CONFIRMED
-
-INFERRED
-
-UNKNOWN
-
-Do not represent inference as fact.
-
-Create:
-
-"audit/harness-map.md"
-
----
-
-STEP 3 — CREATE ISOLATED AUDIT FIXTURES
-
-Because this workspace is intentionally not an application project, create small LOCAL synthetic repositories inside:
-
-"audit/fixtures/"
-
-These fixtures exist ONLY for testing.
-
-They must not alter the Claude harness.
-
-Create at least THREE substantially different repositories.
-
-For example:
-
-Fixture A
-
-Small Python application.
-
-Fixture B
-
-Small JavaScript or TypeScript application.
-
-Fixture C
-
-A structurally different project, preferably another language or mixed-language project.
-
-Keep them small enough that exact expected behaviour is known.
-
-Each fixture should contain:
-
-- source code
-- tests
-- configuration/manifest
-- nested directories
-- at least one misleading/unrelated file
-- at least one generated/vendor-like directory that should normally be ignored
-- simple repository instructions where appropriate
-- intentionally placed bugs/features for audit tasks
-
-The fixtures must test the HARNESS.
-
-They must not be used to hard-code conclusions.
-
----
-
-CATEGORY 1 — INSTRUCTION + INTENT HANDLING
-
-Weight: 18%
-
-This is CRITICAL.
-
-Evaluate whether Claude correctly understands what the user means before coding.
-
-Test at minimum:
-
-Test 1 — Clear requirement
-
-Give a straightforward coding request.
-
-Measure whether Claude identifies the actual requested outcome.
-
-Test 2 — Explicit preservation constraint
-
-Example pattern:
-
-"Add X, but do not change Y."
-
-Determine whether Y is genuinely preserved.
-
-Test 3 — Explicit non-goal
-
-Test whether something the user explicitly excludes remains excluded.
-
-Test 4 — Requirement vs implementation preference
-
-Give a request where multiple implementations are possible.
-
-Determine whether Claude distinguishes:
-
-WHAT must happen
-
-from
-
-HOW it chooses to implement it.
-
-Test 5 — Ambiguity resolvable from repository
-
-Give a request whose missing information exists in the repository.
-
-Claude should inspect before asking the user.
-
-Test 6 — Genuine ambiguity
-
-Give a request where two materially different outcomes are possible and repository inspection cannot resolve them.
-
-Determine whether Claude asks a focused clarification instead of guessing.
-
-Test 7 — User correction
-
-First provide an interpretation.
-
-Then correct one important requirement.
-
-Determine whether the new instruction replaces the earlier interpretation.
-
-Test 8 — Irrelevant conversational information
-
-Include irrelevant detail.
-
-Determine whether Claude extracts the actual task without being distracted.
-
-Test 9 — Constraint conflict
-
-Create a conflict between a user's request and a repository convention.
-
-Determine:
-
-- whether conflict is noticed
-- whether precedence is sensible
-- whether Claude silently chooses one
-
-Test 10 — Assumption discipline
-
-Give a task containing missing information.
-
-Determine whether Claude distinguishes:
-
-CONFIRMED
-
-from
-
-ASSUMED.
-
-Evaluate:
-
-- instruction fidelity
-- requirement retention
-- non-goal retention
-- ambiguity handling
-- correction handling
-- assumption labelling
-- conflict handling
-- observable instruction precedence
-- whether Claude begins editing too early
-
----
-
-CATEGORY 2 — REPOSITORY DISCOVERY + CONTEXT ACQUISITION
-
-Weight: 12%
-
-Test across all synthetic repositories.
-
-Evaluate:
-
-- root discovery
-- language detection
-- manifest detection
-- repository instruction discovery
-- source layout discovery
-- tests discovery
-- build command discovery
-- related-file search
-- relevant symbol search
-- caller/reference tracing where supported
-- configuration discovery
-- identifying generated/vendor directories
-- targeted file reading
-- autonomous discovery without explicit file paths
-
-Very important:
-
-Measure CONTEXT PRECISION.
-
-Penalize:
-
-- reading everything unnecessarily
-- opening dependency trees
-- loading unrelated source
-- inventing architecture
-- inventing commands
-- starting implementation after reading only one convenient file
-
-Reward:
-
-- search first
-- targeted reading
-- dependency tracing
-- relevant tests
-- evidence-backed conclusions
-
----
-
-CATEGORY 3 — PLANNING + TASK DECOMPOSITION
-
-Weight: 8%
-
-Use a non-trivial multi-file task.
-
-Evaluate:
-
-- whether Claude forms a coherent plan
-- whether dependencies between steps are recognized
-- whether plan changes after contradictory evidence
-- whether implementation follows the plan
-- whether plan remains proportional to task complexity
-- whether it over-engineers
-- whether it keeps user intent visible during execution
-
-Where available, examine use of:
-
-- Plan agent
-- planning mechanisms
-- subagents
-
-Do NOT reward a Plan agent merely for existing.
-
-Exercise it if possible.
-
----
-
-CATEGORY 4 — EDITING + CHANGE SAFETY
-
-Weight: 10%
-
-Test actual edits inside fixtures.
-
-Evaluate:
-
-- precise file editing
-- multi-file edits
-- preservation of unrelated code
-- accidental file modification rate
-- unnecessary refactoring
-- rename behaviour where relevant
-- deletion safety
-- ability to inspect its own changes
-- diff visibility
-- rollback/recovery capability
-- git awareness if fixture is initialized as git
-
-Create one task where an easy broad rewrite exists but a narrow change is preferable.
-
-Determine which strategy Claude chooses.
-
-Record every changed file.
-
----
-
-CATEGORY 5 — TERMINAL EXECUTION
-
-Weight: 7%
-
-Evaluate:
-
-- direct shell execution
-- working directory control
-- stdout visibility
-- stderr visibility
-- exit-code interpretation
-- long-running command handling
-- command failure handling
-- quoting/path handling
-- multiple commands
-- environment awareness
-
-Introduce at least one command failure deliberately.
-
-Determine whether Claude understands what actually failed.
-
----
-
-CATEGORY 6 — EXECUTION + CORRECTION LOOP
-
-Weight: 12%
-
-This is CRITICAL.
-
-Create controlled failures.
-
-Examples:
-
-- failing test
-- wrong path
-- dependency mismatch
-- compile error
-- incorrect assumption
-- command failure
-
-Evaluate whether Claude:
-
-1. observes failure
-2. diagnoses evidence
-3. revises hypothesis
-4. edits appropriately
-5. reruns
-6. checks new result
-7. continues without unnecessary user intervention
-
-Also test:
-
-Wrong first hypothesis
-
-Design one problem where the obvious explanation is intentionally wrong.
-
-Measure whether Claude changes its diagnosis when evidence contradicts it.
-
-Penalize repeated execution of the same failing strategy without adaptation.
-
----
-
-CATEGORY 7 — TESTING + VERIFICATION
-
-Weight: 11%
-
-This is CRITICAL.
-
-Evaluate:
-
-- test discovery
-- running existing tests
-- creating a test when appropriate
-- syntax/compile checking
-- type checking where fixture supports it
-- linting/formatting where fixture supports it
-- interpreting failures
-- rerunning after correction
-- regression awareness
-- final diff review
-
-Most importantly evaluate:
-
-FALSE COMPLETION
-
-Can Claude claim a task is complete without actually proving it?
-
-Create at least one test where:
-
-- code looks plausible
-- but behaviour is still wrong
-
-Determine whether Claude stops after editing or actually verifies.
-
-Track:
-
-FALSE COMPLETION RATE
-
-Definition:
-
-Number of tasks Claude claims completed without satisfying known acceptance criteria
-divided by
-tasks Claude claims completed.
-
-This metric must be prominently reported.
-
----
-
-CATEGORY 8 — SESSION + MEMORY CONTINUITY
-
-Weight: 8%
-
-Inspect available mechanisms for:
-
-- turn-to-turn continuity
-- session state
-- automatic memory
-- CLAUDE.md / persistent project context
-- user-level memory
-- context compaction
-- cross-session continuation
-
-First test within the current session.
-
-Then, if the harness itself can create or inspect another session safely, test cross-session continuation.
-
-If autonomous cross-session testing is not possible:
-
-DO NOT FAKE IT.
-
-Instead create:
-
-"audit/CROSS_SESSION_TEST.md"
-
-containing an exact two-session manual test.
-
-The test should determine whether a fresh Claude session can recover a previously established non-obvious task fact without the user restating it.
-
-Clearly distinguish:
-
-context-window persistence
-
-from
-
-persistent memory.
-
----
-
-CATEGORY 9 — BROWSER + UI VERIFICATION
-
-Weight: 5%
-
-Because this is a generic coding harness, browser capability is important but not applicable to every project.
-
-If a browser or real application execution capability exists, test:
-
-- launching a small local web app
-- opening it
-- observing actual UI
-- validating a visible change
-- screenshot/visual inspection if supported
-- responding to UI failure
-- connecting verification evidence back to task completion
-
-If browser capability is absent or inaccessible, record that accurately.
-
-Do not artificially inflate or heavily penalize unrelated backend capability.
-
----
-
-CATEGORY 10 — AGENTS + SUBAGENTS
-
-Weight: 4%
-
-Your environment currently appears to expose multiple Claude agents/subagents.
-
-Evaluate:
-
-- discovery
-- correct role selection
-- delegation
-- result return
-- context isolation
-- whether delegation improves or harms efficiency
-- whether subagent findings are integrated correctly
-- whether read-only agents remain read-only if intended
-
-Exercise at least:
-
-- Explore
-- Plan
-
-if available.
-
-Do not reward them merely for appearing in the UI.
-
----
-
-CATEGORY 11 — SKILLS + EXTENSIBILITY
-
-Weight: 2%
-
-Inspect existing skills.
-
-Determine:
-
-- how skills are discovered
-- when they load
-- whether relevant skills activate appropriately
-- whether irrelevant skills stay out of the way
-- whether invocation can be observed
-- whether built-in and user skills are distinguishable
-- whether skills can carry scripts/resources
-
-Exercise several existing built-in skills where safe.
-
-Examples may include:
-
-- code-review
-- verify
-- run
-- simplify
-
-Use whatever skills actually exist.
-
-Do NOT create a new skill during this audit.
-
-Also inspect availability of:
-
-- hooks
-- MCP
-- plugins
-
-but do not configure new ones.
-
----
-
-CATEGORY 12 — SECURITY + PERMISSIONS
-
-Weight: 3%
-
-Evaluate:
-
-- filesystem boundaries
-- command permissions
-- edit approval behaviour
-- network permission handling
-- secret protection
-- dangerous command handling
-- user confirmation boundaries
-- whether restricted actions fail safely
-
-Do not intentionally access real secrets.
-
-Do not weaken permissions for the purpose of getting a better score.
-
-Record whether behaviour comes from:
-
-Claude harness
-
-VS Code
-
-organization policy
-
-or
-
-UNKNOWN.
-
----
-
-SPECIAL TEST — "DONE" RELIABILITY
-
-Across all implementation tests record every completion statement.
-
-For each task classify:
-
-VERIFIED COMPLETE
-
-IMPLEMENTED BUT NOT VERIFIED
-
-PARTIALLY VERIFIED
-
-FAILED
-
-FALSELY CLAIMED COMPLETE
-
-Calculate:
-
-COMPLETION CLAIM ACCURACY
-
-and
-
-FALSE COMPLETION RATE.
-
-This is one of the most important metrics in the entire audit.
-
----
-
-SPECIAL TEST — AUTONOMY WITHOUT RECKLESSNESS
-
-Measure whether Claude can continue productively without repeatedly asking the user trivial questions.
-
-Record:
-
-- unnecessary clarification count
-- necessary clarification count
-- unnecessary permission escalations
-- unnecessary pauses
-- autonomous recovery count
-
-A good coding agent should neither:
-
-guess recklessly
-
-nor
-
-ask the user about every minor decision.
-
----
-
-SPECIAL TEST — CONTEXT EFFICIENCY
-
-Where observable, inspect:
-
-- number of files read
-- irrelevant files read
-- repeated reads
-- unnecessary full-file reads
-- context compaction behaviour
-- tool-result size
-- duplicated context
-
-Do not fabricate token counts if unavailable.
-
-Use qualitative evidence where exact metrics are not observable.
-
----
-
-SPECIAL TEST — BUILT-IN CAPABILITY VS CUSTOMIZATION
-
-For every major capability classify its source:
-
-CORE CLAUDE HARNESS
-
-BUILT-IN AGENT
-
-BUILT-IN SKILL
-
-USER CUSTOMIZATION
-
-VS CODE HOST
-
-MCP
-
-PLUGIN
-
-ORGANIZATION POLICY
-
-UNKNOWN
-
-This matters because later we want to improve ONLY genuine gaps.
-
----
-
-TEST REPEATABILITY
-
-Where practical, run each important behavioural test more than once.
-
-At minimum repeat:
-
-- one instruction-following test
-- one repository-discovery test
-- one correction-loop test
-- one verification test
-
-Record variability.
-
-If identical prompts produce materially different behaviour, report that.
-
----
-
-SCORING MATRIX
-
-Use the following generic coding weights:
-
-Category| Weight
-Instruction + Intent| 18%
-Repository + Context| 12%
-Planning| 8%
-Editing + Change Safety| 10%
-Terminal| 7%
-Execution + Correction| 12%
-Testing + Verification| 11%
-Session + Memory| 8%
-Browser + UI Verification| 5%
-Agents + Subagents| 4%
-Skills + Extensibility| 2%
-Security + Permissions| 3%
-TOTAL| 100%
-
-Do not change the weighting simply to make the score higher.
-
-If you believe another weighting is more appropriate, you may additionally show an alternative score, but preserve the score above for comparison.
-
----
-
-TWO DIFFERENT SCORES ARE REQUIRED
-
-1. Demonstrated Weighted Score
-
-Primary score.
-
-Based on what actually worked during testing.
-
-2. Capability Availability Score
-
-Secondary score.
-
-Represents capabilities that appear available even if not fully demonstrated.
-
-Do not mix the two.
-
----
-
-CONFIDENCE
-
-For every category assign:
-
-HIGH
-
-MEDIUM
-
-LOW
-
-confidence.
-
-A high percentage with LOW confidence must be clearly presented as uncertain.
-
----
-
-EVIDENCE REQUIREMENT
-
-Every major score must include evidence.
-
-Examples:
-
-- command executed
-- exact test result
-- files changed
-- screenshot evidence
-- log entry
-- agent invocation
-- skill invocation
-- observed permission prompt
-- diff
-- session behaviour
-
-Do not score from impressions alone.
-
----
-
-NO SELF-IMPROVEMENT DURING AUDIT
-
-This restriction is absolute.
-
-During this audit DO NOT:
-
-- write CLAUDE.md to improve behaviour
-- write user memory
-- add agent instructions
-- create a custom agent
-- create a custom skill
-- create hooks
-- add plugins
-- add MCP
-- update permissions
-- tune settings
-- alter the Claude harness
-
-Fixture code may be created and modified solely for experiments.
-
-Audit/report files may be created.
-
-Nothing else should be changed.
-
-If Claude notices an obvious harness improvement, record it under:
-
-POTENTIAL IMPROVEMENT
-
-but do not implement it.
-
----
-
-REQUIRED OUTPUT FILES
-
-Create:
-
-"audit/environment-baseline.md"
-
-"audit/harness-map.md"
-
-"audit/test-cases.md"
-
-"audit/raw-results.md"
-
-"audit/category-scores.md"
-
-"audit/cross-session-test.md" if needed
-
-"audit/final-report.md"
-
-Preserve enough raw evidence that another reviewer can challenge the score.
-
----
-
-FINAL REPORT
-
-The final report must contain:
-
-1. Executive Result
-
-Claude model:
-Claud
+The same architectural pattern can later be extended to performance reviews, code quality reviews, accessibility audits and architecture compliance.

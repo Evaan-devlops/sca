@@ -1,599 +1,3163 @@
-For your use case, I would recommend a **hierarchical skill architecture with a master security review skill and specialised security skills underneath it.**
+# **Adaptive Multimodal RAG Framework**
 
-But the important part is how the skills are discovered, selected and executed, rather than simply how many skills you create.
+## **Complete Architecture and Implementation Specification**
 
-## **1. How does a skill actually help an agent?**
+**Version:** 1.0 — Proposed architecture baseline\
+**Purpose:** Reference specification for implementation using Codex.
 
-Consider a request:
+# **1. Project objective**
 
-> Perform a security review of my React + FastAPI application.
+The objective is to develop an Adaptive Multimodal RAG Framework that enables developers to build production-ready RAG applications without requiring extensive expertise in:
 
-The LLM already has general cybersecurity knowledge. However, a well-designed skill gives it:
+- Document parsing
+- Document layout analysis
+- Chunking strategies
+- Embedding models
+- Vector databases
+- Multimodal content processing
+- Retrieval strategies
+- Agent orchestration
+- Infrastructure selection
+- Context management
+- Response validation
 
-| Aspect         | What the skill provides                      |
-| -------------- | -------------------------------------------- |
-| Scope          | What needs to be inspected                   |
-| Discovery      | How to identify technologies in the codebase |
-| Procedure      | Which checks to perform and in what order    |
-| Tools          | Which scanners and commands to use           |
-| Decision rules | When particular checks are applicable        |
-| Validation     | How to verify a potential vulnerability      |
-| Output         | How to report findings and their severity    |
+The framework should automatically make appropriate technical decisions based on the available infrastructure, the characteristics of the documents and the nature of user queries.
 
-A skill makes an agent's work more systematic, repeatable and measurable. It does not guarantee that the agent will discover every vulnerability.
+It should support documents containing a mixture of paragraphs, headings, tables, images, charts, diagrams, mathematical expressions and other structured or unstructured information.
 
-## **2. Three possible ways to design your skills**
+The framework must understand not only the content within a document but also the relationships between different content elements.
 
-### **Approach A — One large security skill**
+The ultimate objective is:
 
-**Security Review Skill**
+> Developers should concentrate on their business requirements, while the framework manages the complexity of document understanding, indexing, retrieval and intelligent query execution.
 
-Frontend + Backend + Database + Cloud + Dependencies + All other checks
+# **2. Core architectural principles**
 
-Easy to discover and invoke.
+These principles shall govern the entire implementation.
 
-Becomes difficult to maintain as the number of checks increases.
+## **2.1 Three dimensions of adaptiveness**
 
-### **Approach B — Independent skills**
+The framework shall have three independent but interconnected engines.
 
-Coding Agent
+| Engine                      | Adaptiveness                             | Execution stage |
+| --------------------------- | ---------------------------------------- | --------------- |
+| Infrastructure Intelligence | Infrastructure and provider adaptability | Setup time      |
+| Document Intelligence       | Document and content adaptability        | Ingestion time  |
+| Query Intelligence          | Query and retrieval adaptability         | Runtime         |
 
-Frontend Security
+Each engine has its own responsibilities, interfaces and lifecycle.
 
-Backend Security
+## **2.2 Deterministic-first approach**
 
-Database Security
+Wherever a task can be reliably performed through conventional algorithms, rules, parsers or programmatic logic, those approaches must be preferred over LLM-based processing.
 
-Cloud Security
+Examples:
 
-Dependency Security
+- File type identification
+- Document metadata extraction
+- Heading hierarchy detection
+- Table extraction
+- Chunk boundary identification
+- Mathematical calculations
+- Configuration validation
+- Duplicate detection
+- Permission validation
 
-API Security
+AI models shall be used when deterministic approaches are insufficient or when semantic understanding is necessary.
 
-Modular and independently reusable.
+The architectural philosophy is **deterministic-first, AI-assisted where necessary**.
 
-The agent might fail to select every relevant skill.
-
-### **Approach C — Hierarchical skills**
-
-Recommended
-
-Coding Agent
-
-**Security Review — Master Skill**
-
-Discovery, routing, execution planning and reporting
-
-Frontend Security
-
-Backend Security
-
-Database Security
-
-Cloud Security
-
-Dependency Security
-
-API Security
-
-Centralised routing with modular security expertise and coverage tracking.
-
-I would choose Approach C for your security review requirements, particularly because you want this capability to grow over time.
-
-## **3. Recommended security skill architecture**
-
-**Coding Agent — Codex**
-
-## **Security Review Master Skill**
-
-1. Discover application architecture
-2. Identify technology stack
-3. Determine applicable security checks
-4. Load relevant specialised instructions
-5. Track completed and pending checks
-
-**Frontend**
-
-XSS, DOM, browser storage
-
-**Backend**
-
-Injection, input validation
-
-**API**
-
-Authorization, rate limiting
-
-**Database**
-
-Queries, permissions
-
-**Authentication**
-
-Sessions, tokens, identity
-
-**Dependencies**
-
-Vulnerable packages
-
-**Infrastructure**
-
-Containers, IaC, cloud
-
-**Secrets**
-
-Credentials, exposure
-
-**Consolidated security report**
-
-Findings · Evidence · Severity · Remediation · Coverage
-
-&#x20;Copy architecture as text
-
-**The master skill should not contain all the security checks.** Its responsibility should be orchestration guidance, discovery, routing and completeness verification.
-
-## **4. Who decides which skill to call?**
-
-There are three levels of decision-making.
-
-| Level | Decision maker                        | Responsibility                                |
-| ----- | ------------------------------------- | --------------------------------------------- |
-| 1     | Agent runtime and LLM                 | Discover and select the security review skill |
-| 2     | Agent following the master skill      | Identify applicable security domains          |
-| 3     | Routing rules and repository evidence | Determine precisely which checks are required |
-
-When an agent discovers available skills, the most important information it receives is the skill's name and description. It uses that information to determine relevance.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
-
-OpenAI API+1
-
-
-
-Therefore, **your skill description is effectively the first level of routing logic.**
-
-Consider these two descriptions:
-
-&#x20;**Poor description**
-
-Checks application security.
-
-Too generic. Overlaps with other skills and gives the agent little guidance on when to invoke it.
-
-&#x20;**Good description**
-
-Perform comprehensive or multi-component source-code security reviews. Use when auditing a repository, preparing for production release, or assessing security across application layers. Discover the technology stack, select applicable security checks, and produce an evidence-based findings report. For isolated frontend-only or backend-only reviews, use the corresponding specialised skill if available.
-
-Defines the trigger, scope, process, expected result and boundaries.
-
-A master skill is not an executable supervisor agent. It tells the coding agent how to select and apply further instructions. Whether it can formally invoke another skill depends on the agent runtime.
-
-## **5. How should the skills be organised?**
-
-There are two ways to implement the hierarchical architecture.
-
-### **Option 1 — One discoverable skill with modular checklists**
-
-&#x20;**security-review/**
-
-&#x20;**SKILL.md** Master instructions
-
-&#x20;references/
-
-routing-matrix.md
-
-frontend-security.md
-
-backend-security.md
-
-api-security.md
-
-authentication-security.md
-
-database-security.md
-
-dependency-security.md
-
-infrastructure-security.md
-
-secrets-security.md
-
-reporting-standard.md
-
-&#x20;scripts/
-
-detect_stack.py
-
-select_checks.py
-
-validate_coverage.py
-
-&#x20;assets/
-
-&#x20;security-report-template.md
-
-Here, only the master `SKILL.md` is registered as a skill. Other files are loaded selectively as supporting instructions.
-
-### **Option 2 — Master skill with independent specialised skills**
-
-&#x20;**skills/**
-
-&#x20;**security-review/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-frontend/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-backend/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-api/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-authentication/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-database/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-dependencies/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-infrastructure/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-&#x20;**security-secrets/**
-
-&#x20;SKILL.md
-
-&#x20;references/
-
-Here, all skills can be independently discovered and used.
-
-For example, a developer can directly request a frontend security review without running the comprehensive master workflow.
-
-| Feature                                | Option 1 | Option 2 |
-| -------------------------------------- | -------- | -------- |
-| Centralised workflow                   | Yes      | Yes      |
-| Modular instructions                   | Yes      | Yes      |
-| Independent skill invocation           | No       | Yes      |
-| Routing complexity                     | Low      | Higher   |
-| Maintenance overhead                   | Low      | Higher   |
-| Cross-agent reuse of individual skills | Limited  | Better   |
-
-**My recommendation is to start with Option 1.** Promote individual security domains into independently registered skills when there is a genuine requirement to reuse them separately.
-
-Do not create a separate skill for every individual security vulnerability.
-
-## **6. The most important component — Skill Routing Matrix**
-
-Rather than relying entirely on the LLM to decide, define explicit routing rules.
-
-| Repository evidence                                  | Required security domain |
-| ---------------------------------------------------- | ------------------------ |
-| React, Angular, Vue or browser code                  | Frontend                 |
-| FastAPI, Django, Flask, Express or Spring            | Backend                  |
-| REST, GraphQL or RPC endpoints                       | API                      |
-| Login, OAuth, JWT or session handling                | Authentication           |
-| Database drivers, ORM or SQL queries                 | Database                 |
-| Package manifests or lockfiles                       | Dependencies             |
-| Docker, Terraform, Kubernetes or cloud configuration | Infrastructure           |
-| Any application repository                           | Secrets scanning         |
-
-This is not just static keyword matching. The discovery process should also examine dependency manifests, imports, configuration and actual source code.
-
-For instance, the absence of a folder named `backend` does not necessarily mean there is no backend.
-
-### **Example: Your React + FastAPI application**
-
-### **Interactive security routing example**
-
-Select the components discovered in the repository.
-
-**Frontend**
-
-React + TypeScript
-
-**Backend**
-
-Python + FastAPI
-
-**API**
-
-Exposed endpoints
-
-**Database**
-
-PostgreSQL / ORM
-
-**Authentication**
-
-Login / JWT / sessions
-
-**Infrastructure**
-
-Docker / AWS / Terraform
-
-**Dependencies**
-
-Package manifests
-
-**Secrets**
-
-Always applicable
-
-## **Selected check modules**
-
-7 required
-
-
-
-frontend-security.md
-
-Load
-
-
-
-backend-security.md
-
-Load
-
-
-
-api-security.md
-
-Load
-
-
-
-database-security.md
-
-Load
-
-
-
-authentication-security.md
-
-Load
-
-
-
-infrastructure-security.md
-
-Not detected
-
-
-
-dependencies-security.md
-
-Load
-
-
-
-secrets-security.md
-
-Load
-
-&#x20;Copy selected modulesSimplified simulation. In a real review, uncertain detection must trigger further inspection, not automatic exclusion.
-
-## **7. What should the master SKILL.md contain?**
-
-The following is a conceptual starter design, not a complete production security skill.
-
-```markdown
-
----
-name: security-review
-description: >
-  Perform source-code security reviews across
-  application components. Discover technologies,
-  select applicable security check modules, gather
-  evidence, and produce a consolidated report.
----
-
-# Security Review Workflow
-
-## Step 1: Determine Scope
-- Full repository or selected components.
-- Audit only unless remediation is requested.
-
-## Step 2: Discover Architecture
-- Identify programming languages and frameworks.
-- Identify APIs, databases and authentication.
-- Identify deployment and dependency configurations.
-
-## Step 3: Select Applicable Checks
-- Read references/routing-matrix.md.
-- Map discovered components to security modules.
-- Always include secrets scanning.
-- Investigate uncertain components.
-- Record reasons for excluded modules.
-
-## Step 4: Execute Security Checks
-- Load each applicable module.
-- Run approved scanners where available.
-- Perform context-aware source-code analysis.
-- Verify findings against source evidence.
-
-## Step 5: Validate Coverage
-- Check every required module was executed.
-- Record skipped, blocked and incomplete checks.
-- Do not declare unexecuted checks as passed.
-
-## Step 6: Generate Report
-- Consolidate and deduplicate findings.
-- Include severity, confidence and evidence.
-- Recommend appropriate remediation.
-- Report coverage and limitations.
-
+## **2.3 Minimum developer configuration**
+
+The developer shall not be required to configure internal document-processing algorithms.
+
+The following shall be intrinsic framework capabilities:
+
+- Structure-aware document processing
+- Automatic chunking
+- Content-type identification
+- Content relationship preservation
+- Source provenance
+- Metadata management
+- Retrieval orchestration
+
+The developer shall not be provided options to disable mandatory structure-aware processing or automatic chunking.
+
+## **2.4 Provider independence**
+
+The framework shall not be tightly coupled to a particular:
+
+- LLM provider
+- Embedding provider
+- Vector database
+- Document parser
+- OCR engine
+- Reranking model
+- Cloud provider
+- Object storage provider
+- Agent orchestration library
+
+All external capabilities shall be accessed through standardized interfaces and provider adapters.
+
+## **2.5 Cost-aware intelligence**
+
+Every engine shall consider quality, cost, latency and resource availability.
+
+The framework must avoid:
+
+- Unnecessary LLM calls
+- Repeated document processing
+- Unnecessary embedding generation
+- Unnecessary agent invocation
+- Embedding every object at every hierarchy level
+- Retrieving excessive context
+- Reprocessing unchanged content
+- Repeated infrastructure discovery during runtime
+
+## **2.6 Evidence-grounded answers**
+
+Answers generated by the framework shall be based on retrieved evidence wherever the application requires factual grounding.
+
+The framework must distinguish between:
+
+- Information directly available in source documents
+- Information derived through deterministic calculations
+- Information obtained through authorized tools
+- Information inferred by an AI model
+
+The system shall not present an inference as a directly documented fact.
+
+# **3. High-level system architecture**
+
+```plaintext
+Adaptive Multimodal RAG Framework
+│
+├── Engine 1: Infrastructure Intelligence
+│   ├── Resource Discovery
+│   ├── Provider Registry
+│   ├── Capability Detection
+│   ├── Compatibility Validation
+│   ├── Provider Benchmarking
+│   ├── Deployment Profile Selection
+│   └── Configuration Management
+│
+├── Engine 2: Document Intelligence
+│   ├── Document Ingestion
+│   ├── Format Detection
+│   ├── Layout Analysis
+│   ├── Content Type Identification
+│   ├── Content Extraction
+│   ├── Extraction Validation
+│   ├── Canonical Intermediate Representation
+│   ├── Hierarchy and Relationship Mapping
+│   ├── Adaptive Structure-Aware Chunking
+│   ├── Content Representation Generation
+│   └── Multi-Index Management
+│
+├── Engine 3: Query Intelligence
+│   ├── Query Understanding
+│   ├── Query Classification
+│   ├── Query Planning
+│   ├── Adaptive Retrieval
+│   ├── Result Fusion and Reranking
+│   ├── Context Expansion
+│   ├── Simple RAG Execution
+│   ├── Tool-Assisted RAG Execution
+│   ├── Agentic RAG Execution
+│   ├── Response Generation
+│   └── Response Validation
+│
+└── Shared Framework Capabilities
+    ├── Provider Abstraction
+    ├── Security and Permissions
+    ├── Observability
+    ├── Evaluation
+    ├── Caching
+    ├── Cost Management
+    ├── Version Management
+    └── Error and Lifecycle Management
 ```
 
-Notice that this file is not teaching the agent everything about security. It is teaching the agent **how to conduct a security review**.
+# **4. Engine 1 — Infrastructure Intelligence**
 
-## **8. How should each specialised security module be designed?**
+## **4.1 Objective**
 
-I suggest that every module follow a standard structure.
+Infrastructure Intelligence shall discover, evaluate, validate and recommend suitable infrastructure for the RAG application.
 
-| Section               | Purpose                                    |
-| --------------------- | ------------------------------------------ |
-| Applicability         | When this module should be selected        |
-| Prerequisites         | Information and tools required             |
-| Check catalogue       | Individual security checks with unique IDs |
-| Execution procedure   | How to perform each check                  |
-| Evidence requirements | How to substantiate findings               |
-| Completion criteria   | When the module can be considered complete |
+This engine operates primarily during initial setup and explicit reconfiguration, rather than on every document ingestion or query.
 
-For example, the frontend security module could contain:
+Its objective is to prevent developers from manually investigating every provider, dependency and infrastructure combination.
 
-| Check ID | Security check                        | Verification method   |
-| -------- | ------------------------------------- | --------------------- |
-| FE-001   | Cross-site scripting (XSS)            | Scanner + code review |
-| FE-002   | Unsafe DOM manipulation               | Static analysis       |
-| FE-003   | Sensitive data in browser storage     | Code review           |
-| FE-004   | Exposed client-side credentials       | Secrets scanner       |
-| FE-005   | Unsafe URL handling                   | Code review           |
-| FE-006   | Insecure dependency usage             | Dependency scanner    |
-| FE-007   | Client-side authorization assumptions | Contextual analysis   |
+## **4.2 Infrastructure discovery**
 
-I would map these checks to versioned requirements from a recognised standard such as [OWASP ASVS 5.0](https://asvs.owasp.org/?utm_source=chatgpt.com), instead of inventing the entire security checklist from scratch.&#x20;
+The engine shall identify available and authorized resources, including:
 
-[image](https://www.google.com/s2/favicons?domain=https://asvs.owasp.org\&sz=32)
+| Resource category  | Examples                                          |
+| ------------------ | ------------------------------------------------- |
+| LLM                | Local or remote language models                   |
+| Text embedding     | Local or hosted embedding models                  |
+| Visual embedding   | Image or multimodal embedding models              |
+| OCR                | Local or cloud OCR                                |
+| Document parsing   | Format-specific extraction libraries              |
+| Vector storage     | Local or managed vector databases                 |
+| Relational storage | PostgreSQL or equivalent                          |
+| Keyword search     | Full-text or dedicated search engines             |
+| Object storage     | Local filesystem or cloud object storage          |
+| Reranking          | Local or remote reranking models                  |
+| Compute            | CPU, GPU, memory and storage                      |
+| Queue              | Local or distributed job execution infrastructure |
+| Cache              | In-memory or distributed cache                    |
 
-OWASP Application Security Verification Standard
+Discovery must be based on explicitly permitted environments, configured credentials and registered providers.
+
+It must not indiscriminately scan networks, access unrelated systems or discover secrets without authorization.
+
+## **4.3 Provider registry**
+
+Each supported provider shall have a registered adapter.
+
+Every adapter shall declare:
+
+- Provider identifier
+- Provider category
+- Supported capabilities
+- Supported input formats
+- Supported output formats
+- Authentication requirements
+- Local or remote execution
+- Resource requirements
+- Operational limitations
+- Configuration schema
+- Health-check mechanism
+
+For example, an embedding provider may expose:
+
+```python
+class EmbeddingProvider:
+    def capabilities(self):
+        ...
+
+    def validate(self):
+        ...
+
+    def health_check(self):
+        ...
+
+    def embed_text(self, texts):
+        ...
+
+    def embed_images(self, images):
+        ...
+```
+
+Individual providers may implement only the capabilities they support. Unsupported operations must be explicitly declared.
+
+The framework shall not assume that every provider supports every operation.
+
+## **4.4 Capability detection**
+
+The engine shall identify and validate capabilities such as:
+
+- Maximum supported context length
+- Embedding dimensionality
+- Batch processing support
+- Multilingual text support
+- Image input support
+- Structured output support
+- Tool-calling support
+- Metadata filtering
+- Full-text search
+- Hybrid search
+- Streaming support
+- Vector similarity metrics
+- Index persistence
+- Authentication capabilities
+
+Provider metadata alone must not be considered sufficient when a capability can be validated through a small controlled test.
+
+## **4.5 Compatibility validation**
+
+The engine must verify that the selected components work together.
+
+Examples:
+
+- Embedding dimension must be compatible with the vector index.
+- The similarity metric must be suitable for the selected embedding model.
+- The LLM must support the input modalities required by its assigned tasks.
+- The selected document parser must support the intended file formats.
+- The storage provider must support required metadata and permission filters.
+- Tool-assisted execution requires a suitable tool interface.
+- Streaming must be supported by the selected runtime components if the application requires it.
+
+Compatibility failures must be reported before the configuration is approved.
+
+## **4.6 Provider evaluation and benchmarking**
+
+Where applicable, the engine should execute representative benchmark tests.
+
+Evaluation dimensions include:
+
+- Processing latency
+- Retrieval quality
+- Extraction quality
+- Estimated operational cost
+- Throughput
+- Resource consumption
+- Reliability
+- Data privacy
+- Deployment complexity
+
+Benchmarking shall use small controlled test datasets and configurable expenditure limits.
+
+The engine must not claim that a provider is superior without sufficient evaluation evidence.
+
+## **4.7 Deployment profile recommendation**
+
+The framework should recommend suitable deployment profiles.
+
+| Profile           | Primary objective                                    |
+| ----------------- | ---------------------------------------------------- |
+| Local development | Low complexity and economical experimentation        |
+| Cost-optimized    | Minimize operational expenditure                     |
+| Balanced          | Balance quality, latency and expenditure             |
+| High performance  | Prioritize throughput and retrieval performance      |
+| Privacy-focused   | Minimize external data exposure                      |
+| Enterprise        | Security, scalability, reliability and observability |
+
+A deployment profile is a recommendation, not a hardcoded technology stack.
+
+## **4.8 Developer approval**
+
+The engine shall produce an infrastructure recommendation containing:
+
+1. Detected resources.
+2. Recommended providers.
+3. Alternative providers.
+4. Validated capabilities.
+5. Compatibility results.
+6. Estimated cost assumptions.
+7. Known limitations.
+8. Reasons for selecting each component.
+
+The developer approves the recommendation before it becomes active.
+
+## **4.9 Persisted infrastructure configuration**
+
+After approval, the framework shall persist a validated, versioned configuration.
+
+A conceptual configuration could be:
+
+```yaml
+configuration_version: 1
+
+deployment_profile: balanced
+
+providers:
+  language_model: approved_llm
+  text_embedding: approved_embedding
+  visual_embedding: approved_visual_embedding
+  document_parser: approved_parser_router
+  ocr: approved_ocr
+  vector_store: approved_vector_store
+  metadata_store: approved_metadata_store
+  lexical_search: approved_search_provider
+  object_storage: approved_object_storage
+
+execution:
+  max_query_latency_ms: 10000
+  max_agent_steps: 5
+  external_processing_allowed: true
+
+validation:
+  status: approved
+  configuration_id: config_001
+```
+
+The values above are illustrative. Actual limits and providers shall be selected during configuration.
+
+Credentials must be stored through secure secret references rather than as plaintext in this configuration.
+
+## **4.10 Reconfiguration**
+
+Infrastructure Intelligence shall be invoked again when:
+
+- The developer requests reconfiguration.
+- A new provider is introduced.
+- An infrastructure component becomes permanently unavailable.
+- An application capability requirement changes.
+- An embedding model or index configuration changes.
+- A significant performance or cost issue is identified.
+
+Runtime components may perform lightweight health checks and use previously validated fallback providers.
+
+They must not repeat the entire infrastructure discovery process for each request.
+
+# **5. Engine 2 — Document Intelligence**
+
+## **5.1 Objective**
+
+Document Intelligence shall automatically understand, extract, normalize, relate, chunk and index document content.
+
+This engine represents more than a conventional ingestion pipeline.
+
+It must understand:
+
+- What a document contains.
+- How its information is organized.
+- Which content types are present.
+- Which elements are related.
+- How individual elements should be indexed.
+- How retrieved elements can be connected to their original context.
+
+## **5.2 Supported document categories**
+
+The architecture shall be extensible to support:
+
+| Format or source | Content characteristics                       |
+| ---------------- | --------------------------------------------- |
+| PDF              | Text, scans, tables, charts, mixed layouts    |
+| DOCX             | Headings, paragraphs, embedded objects        |
+| PPTX             | Slides, charts, diagrams, speaker notes       |
+| XLSX             | Worksheets, tabular data, formulas            |
+| HTML             | Semantic structure, lists, tables, images     |
+| Markdown         | Headings, text, code blocks                   |
+| TXT              | Unstructured text                             |
+| CSV / JSON       | Structured and semi-structured data           |
+| Images           | Visual content and embedded text              |
+| Source code      | Functions, classes, modules and documentation |
+
+The initial implementation may support a subset, provided the architecture is not restricted to that subset. Unsupported formats must be explicitly reported.
+
+## **5.3 Document ingestion**
+
+When a document is submitted, the framework shall:
+
+1. Validate the source and file.
+2. Verify access permissions.
+3. Detect the actual file type.
+4. Generate a document identifier.
+5. Calculate a content hash.
+6. Check for duplicates or existing versions.
+7. Register the document metadata.
+8. Store the original source or a durable source reference.
+9. Create a persistent ingestion job.
+10. Initiate document intelligence processing.
+
+The original document shall remain available, subject to retention policies.
+
+Extracted text alone is not a sufficient replacement for the original source.
+
+## **5.4 Document classification**
+
+Classification must consider both file format and internal content characteristics.
+
+For example, two PDF files may require entirely different extraction strategies.
+
+| PDF characteristics             | Processing strategy                             |
+| ------------------------------- | ----------------------------------------------- |
+| Native digital text             | Direct text extraction                          |
+| Scanned document                | OCR and layout extraction                       |
+| Mixed scanned and digital pages | Page-level adaptive extraction                  |
+| Table-heavy document            | Table-specialized parsing                       |
+| Academic paper                  | Columns, headings, references and equations     |
+| Financial report                | Tables, numerical units, charts and footnotes   |
+| Illustrated manual              | Diagrams, captions and procedural relationships |
+
+The framework shall classify content at multiple levels rather than assigning one extraction strategy to an entire document.
+
+## **5.5 Layout analysis**
+
+Before chunking, the framework must understand the document layout.
+
+Layout analysis shall identify, where available:
+
+- Page boundaries
+- Reading order
+- Columns
+- Sections
+- Headings
+- Subheadings
+- Paragraph boundaries
+- Lists
+- Headers and footers
+- Tables
+- Images
+- Captions
+- Footnotes
+- Text coordinates
+- Overlapping or nested elements
+
+For layout-based documents, bounding-box information shall be retained wherever extraction tools provide it.
+
+For non-page-based sources, equivalent source locations shall be preserved, such as heading anchors, line numbers, worksheet ranges or HTML paths.
+
+## **5.6 Content-level identification**
+
+A page is not necessarily a single chunk.
+
+Consider a page containing:
+
+- A section heading
+- Two paragraphs
+- One table
+- One chart
+- One image caption
+
+The framework must identify these as distinct content objects.
+
+Each object shall receive its own identifier and retain its association with its document, section and source position.
+
+Supported content object types should include:
+
+```plaintext
+DOCUMENT
+SECTION
+HEADING
+PARAGRAPH
+LIST
+LIST_ITEM
+TABLE
+TABLE_ROW
+TABLE_CELL
+IMAGE
+CHART
+DIAGRAM
+CAPTION
+FOOTNOTE
+EQUATION
+CODE_BLOCK
+FORM_FIELD
+```
+
+Not every internal object needs an independent embedding or searchable index entry.
+
+The distinction between a content object and its searchable representation is important.
+
+## **5.7 Adaptive content extraction**
+
+The extraction method shall depend on the detected content type.
+
+### **Text extraction**
+
+Text extraction shall preserve:
+
+- Text content
+- Heading hierarchy
+- Paragraph boundaries
+- Reading order
+- Lists
+- Section context
+- Source location
+
+Text normalization must not remove meaningful formatting, symbols, units or identifiers.
+
+### **Table extraction**
+
+Tables must not be reduced exclusively to unstructured text.
+
+The framework shall preserve, whenever extractable:
+
+- Table title
+- Column headers
+- Row headers
+- Individual cells
+- Data types
+- Numerical values
+- Units
+- Merged cells
+- Multi-level headers
+- Footnotes
+- Source position
+
+A table may have multiple representations:
+
+1. A structured representation for calculations and filtering.
+2. A semantic text representation for retrieval.
+3. The original visual representation where needed for verification.
+
+### **Image extraction**
+
+The framework shall retain the original image or a durable reference.
+
+It may additionally generate:
+
+- OCR text
+- Visual embedding
+- Associated caption
+- Semantic description
+- Detected visual elements
+
+Image descriptions generated by an AI model must be identified as derived information rather than original source text.
+
+Decorative images should not automatically incur expensive multimodal processing unless relevant to the application.
+
+### **Chart extraction**
+
+Charts shall be treated differently from generic images when recognized.
+
+The framework should attempt to identify:
+
+- Chart title
+- Chart type
+- Axis labels
+- Legends
+- Units
+- Series names
+- Data values, where reliably extractable
+- Associated captions and explanatory text
+
+Values inferred from a chart image must not automatically be treated as exact numerical data. Their confidence and estimation status shall be retained.
+
+### **Diagram extraction**
+
+Diagrams should retain:
+
+- Component labels
+- Text annotations
+- Connectors
+- Directional relationships
+- Associated captions
+- Original visual content
+
+If deterministic extraction is insufficient, a suitable vision model may be used selectively.
+
+### **Mathematical content extraction**
+
+Equations should preserve their original mathematical representation where possible.
+
+The framework should retain source context, identified variables, units and associated explanatory paragraphs.
+
+### **Code extraction**
+
+Code-aware processing should preserve:
+
+- Programming language
+- File or module location
+- Function boundaries
+- Class boundaries
+- Imports and dependencies
+- Comments and documentation
+
+Code chunks must not be arbitrarily divided in the middle of essential logical structures when avoidable.
+
+## **5.8 Extraction validation and fallback**
+
+Extraction shall not be assumed to be correct merely because a parser returned a result.
+
+The framework should validate extracted content using appropriate checks, including:
+
+- Empty or incomplete extraction
+- Invalid text encoding
+- Reading-order inconsistencies
+- Missing table headers
+- Inconsistent table dimensions
+- OCR confidence, where available
+- Missing visual content
+- Unsupported layout structures
+- Unresolved references
+
+When a primary extraction strategy fails:
+
+1. Attempt another validated deterministic extraction strategy.
+2. Apply OCR where appropriate.
+3. Invoke an AI-assisted extraction strategy where authorized and necessary.
+4. Record unresolved content if extraction remains unreliable.
+
+The system must expose partial extraction failures. It must not silently represent a partially processed document as fully understood.
+
+# **6. Canonical Intermediate Representation (CIR)**
+
+## **6.1 Objective**
+
+The Canonical Intermediate Representation shall be the central architectural contract of the entire framework.
+
+Different document formats and extraction providers produce different output structures. The CIR solves this problem by converting those outputs into a standardized, provider-independent representation.
+
+For example:
+
+- A PDF parser may produce text blocks and coordinates.
+- A Word parser may produce paragraphs and heading styles.
+- A spreadsheet parser may produce worksheets, rows and columns.
+- A vision model may produce image descriptions and detected visual objects.
+
+All these outputs must ultimately be normalized into compatible CIR content objects.
+
+Downstream components should consume CIR objects rather than depend directly on the internal output format of a particular parser.
+
+## **6.2 CIR hierarchy**
+
+The CIR shall support multiple structural levels.
+
+```plaintext
+Document
+│
+├── Section
+│   ├── Heading
+│   ├── Paragraph
+│   ├── Paragraph
+│   ├── Table
+│   │   ├── Header
+│   │   ├── Row
+│   │   └── Cell
+│   ├── Chart
+│   ├── Caption
+│   └── Footnote
+│
+└── Section
+    ├── Subsection
+    │   ├── Paragraph
+    │   └── Image
+    └── Paragraph
+```
+
+Pages, slides and worksheets shall be supported as source locations or structural containers where appropriate.
+
+The framework must not force all document formats into an artificial page-based hierarchy.
+
+## **6.3 CIR content object schema**
+
+Every CIR content object should contain the following information.
+
+| Field                 | Responsibility                               |
+| --------------------- | -------------------------------------------- |
+| `content_id`          | Unique content object identifier             |
+| `document_id`         | Associated document                          |
+| `document_version_id` | Associated document version                  |
+| `parent_id`           | Parent structural element                    |
+| `section_id`          | Associated section                           |
+| `content_type`        | Paragraph, table, chart, image, etc.         |
+| `content`             | Inline content where appropriate             |
+| `content_ref`         | Reference to externally stored content       |
+| `source_locator`      | Original source location                     |
+| `reading_order`       | Position within the logical reading sequence |
+| `metadata`            | Content-specific metadata                    |
+| `representations`     | Available content representations            |
+| `relationships`       | Associated content objects                   |
+| `extraction_method`   | Method used to extract the content           |
+| `confidence`          | Extraction confidence where available        |
+| `validation_status`   | Extraction validation status                 |
+| `content_hash`        | Content fingerprint                          |
+| `schema_version`      | CIR contract version                         |
+
+An illustrative CIR table object:
+
+```json
+{
+  "schema_version": "1.0",
+  "content_id": "content_042",
+  "document_id": "doc_001",
+  "document_version_id": "doc_001_v1",
+  "parent_id": "section_003",
+  "section_id": "section_003",
+  "content_type": "TABLE",
+  "content_ref": "tables/content_042.json",
+  "source_locator": {
+    "page_number": 5,
+    "bounding_box": [40, 120, 480, 350],
+    "coordinate_system": "page_points"
+  },
+  "reading_order": 12,
+  "metadata": {
+    "title": "Annual Revenue",
+    "language": "en",
+    "row_count": 4,
+    "column_count": 3
+  },
+  "representations": [
+    {
+      "type": "STRUCTURED_DATA",
+      "reference": "tables/content_042.json"
+    },
+    {
+      "type": "SEMANTIC_TEXT",
+      "reference": "text/content_042.txt"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "DESCRIBED_BY",
+      "target_content_id": "content_043",
+      "method": "layout_rule"
+    }
+  ],
+  "extraction_method": "table_parser",
+  "confidence": null,
+  "validation_status": "VALIDATED"
+}
+```
+
+The confidence value may be unavailable for certain extraction providers. Missing confidence must not be represented as perfect confidence.
+
+## **6.4 Raw versus derived content**
+
+The CIR must distinguish between:
+
+| Representation            | Example                                    |
+| ------------------------- | ------------------------------------------ |
+| Original source           | Original PDF page or embedded image        |
+| Extracted content         | Text extracted directly from the document  |
+| Normalized content        | Cleaned text or structured table           |
+| Derived content           | AI-generated chart description             |
+| Searchable representation | Text prepared for embedding                |
+| Computed content          | Value calculated from extracted table data |
+
+This distinction is important for grounding, auditing and validation.
+
+An AI-generated image description might improve retrieval, but it is not necessarily authoritative evidence of everything present in the original image.
+
+## **6.5 CIR version management**
+
+The CIR shall be versioned independently from extraction providers and storage providers.
+
+If the CIR schema changes:
+
+- Existing CIR objects must remain readable through compatible readers or migration.
+- New fields must be introduced in a controlled manner.
+- Reprocessing must occur only where necessary.
+- Source and document identifiers must remain traceable.
+
+Provider replacement should not force a complete redesign of the CIR.
+
+# **7. Hierarchical and Relationship-Aware Content Intelligence**
+
+## **7.1 Why conventional chunking is insufficient**
+
+Suppose a document contains:
+
+- A paragraph discussing revenue.
+- A table containing annual revenue numbers.
+- A chart showing revenue growth.
+- A footnote explaining that the values are in millions.
+
+If these elements are indexed independently without relationships, retrieval may return the table but omit the footnote or explanatory paragraph.
+
+The resulting answer may be numerically correct but contextually incorrect.
+
+Therefore, the framework must preserve relationships between content elements.
+
+## **7.2 Structural relationships**
+
+Structural relationships represent how content is organized.
+
+Examples include:
+
+| Relationship       | Meaning                                   |
+| ------------------ | ----------------------------------------- |
+| `BELONGS_TO`       | Content belongs to a document or section  |
+| `PARENT_OF`        | Object contains another object            |
+| `CHILD_OF`         | Object is contained by another object     |
+| `NEXT_ELEMENT`     | Next element in logical reading order     |
+| `PREVIOUS_ELEMENT` | Previous element in logical reading order |
+| `CONTINUES`        | Content continues another content element |
+
+These relationships should primarily be established through deterministic document structure and layout analysis.
+
+## **7.3 Semantic relationships**
+
+Semantic relationships describe meaningful associations between content objects.
+
+| Relationship   | Meaning                                       |
+| -------------- | --------------------------------------------- |
+| `REFERENCES`   | One object explicitly references another      |
+| `DESCRIBES`    | Text describes another content object         |
+| `DESCRIBED_BY` | Object is described by another object         |
+| `CAPTION_OF`   | Caption belongs to a visual element           |
+| `FOOTNOTE_OF`  | Footnote qualifies another object             |
+| `DEFINES`      | Content defines an identified subject         |
+| `RELATED_TO`   | Objects have an inferred semantic association |
+
+Explicit document references should be resolved deterministically whenever possible.
+
+Inferred semantic relationships may require embedding similarity or AI-assisted analysis.
+
+## **7.4 Relationship discovery priority**
+
+Relationships shall be discovered in the following order:
+
+1. Explicit source references.
+2. Native document structure.
+3. Layout and reading-order information.
+4. Deterministic association rules.
+5. Semantic similarity.
+6. Selective AI-assisted relationship extraction.
+
+Relationships inferred through semantic similarity or AI must retain their inference method and confidence where available.
+
+They must not be treated as equivalent to explicitly documented relationships.
+
+## **7.5 Multi-page relationships**
+
+The framework must support content extending across multiple pages.
+
+Examples:
+
+- A table starting on page 4 and continuing on page 5.
+- A paragraph continuing onto the next page.
+- A chart whose explanatory text appears on another page.
+- A section whose heading appears several pages earlier.
+
+The document parser must attempt to reconstruct logical objects across page boundaries when sufficient evidence is available.
+
+A page boundary must not automatically become a chunk boundary.
+
+## **7.6 Cross-document relationships**
+
+The architecture should support future or optional relationships between different documents.
+
+Examples:
+
+- Different versions of a policy.
+- A report referencing another report.
+- A user manual referencing a specification.
+- Multiple documents describing the same business entity.
+
+The initial implementation can prioritize relationships within individual documents. Cross-document semantic relationship discovery should be introduced carefully because it may increase processing cost and produce false associations.
+
+## **7.7 Relationship storage**
+
+Relationships may initially be stored in a relational database.
+
+For example:
+
+```plaintext
+content_relationships
+
+- relationship_id
+- source_content_id
+- target_content_id
+- relationship_type
+- discovery_method
+- confidence
+- metadata
+- created_at
+```
+
+A dedicated graph database is not mandatory.
+
+Infrastructure Intelligence may recommend graph storage when the application requires significant graph traversal, multi-hop relationship discovery or graph-specific querying.
+
+A relationship-aware system does not automatically require a full GraphRAG implementation.
+
+# **8. Adaptive Structure-Aware Chunking**
+
+## **8.1 Objective**
+
+Chunking shall convert identified CIR content objects into meaningful retrieval units.
+
+Chunk boundaries shall be determined by document structure, content type and embedding constraints rather than a universal fixed character count.
+
+## **8.2 Mandatory automatic chunking**
+
+The chunking engine shall automatically determine:
+
+- Appropriate chunk boundaries
+- Target chunk size
+- Maximum allowable chunk size
+- Required contextual information
+- Whether neighboring elements should be grouped
+- Whether an object requires multiple retrieval chunks
+- Appropriate contextual overlap
+- Whether a content object should remain intact
+
+Developers should not need to specify these algorithmic parameters.
+
+The framework may internally store versioned chunking policies, calibration rules and provider constraints.
+
+## **8.3 Difference between a content object and a chunk**
+
+These are separate architectural concepts.
+
+| Content object                         | Chunk                                            |
+| -------------------------------------- | ------------------------------------------------ |
+| Represents an original logical element | Represents a retrieval unit                      |
+| Defined by document structure          | Defined by retrieval requirements                |
+| May contain substantial content        | Must satisfy retrieval/model constraints         |
+| Retains original content identity      | References one or more content objects           |
+| Does not necessarily require embedding | May have one or multiple indexed representations |
+
+For example, a large table is one logical content object but may produce multiple retrieval chunks grouped by relevant rows.
+
+The full table remains available for structured querying and context expansion.
+
+## **8.4 Chunking strategies**
+
+| Content type | Chunking approach                                  |
+| ------------ | -------------------------------------------------- |
+| Paragraph    | Preserve paragraph or sentence boundaries          |
+| Section      | Split at logical subsection boundaries             |
+| List         | Preserve list items and associated heading         |
+| Table        | Preserve headers and group relevant rows           |
+| Image        | Preserve as an atomic visual object                |
+| Chart        | Preserve chart, labels and associated context      |
+| Diagram      | Preserve visual object and essential relationships |
+| Code         | Split by functions, classes or logical blocks      |
+| Equation     | Preserve expression and explanatory context        |
+
+A chunk must never exceed the supported input constraints of its assigned embedding provider.
+
+## **8.5 Parent-child chunking**
+
+For sufficiently large content, the framework should support hierarchical retrieval.
+
+Example:
+
+```plaintext
+Section: Financial Performance
+    Parent retrieval context
+        Child chunk: Revenue discussion
+        Child chunk: Operating expenses
+        Child chunk: Profitability
+        Child chunk: Annual revenue table
+```
+
+Child chunks enable precise retrieval.
+
+Parent content enables contextual expansion.
+
+The framework does not need to embed every parent object if the child representations and stored hierarchy are sufficient.
+
+## **8.6 Contextual enrichment**
+
+A chunk may be enriched with relevant structural information before generating its searchable representation.
+
+For example:
+
+```plaintext
+Document: Annual Financial Report
+Section: Financial Performance
+Subsection: Annual Revenue
+Content: Revenue increased during the reporting period.
+```
+
+This contextual enrichment can improve semantic retrieval.
+
+However, the framework must retain the unmodified original extracted content separately.
+
+Context added for embedding purposes must not be mistaken for original source text.
+
+## **8.7 Chunk schema**
+
+```json
+{
+  "chunk_id": "chunk_001",
+  "document_id": "doc_001",
+  "document_version_id": "doc_001_v1",
+  "source_content_ids": [
+    "content_004",
+    "content_005"
+  ],
+  "parent_content_id": "section_001",
+  "chunk_type": "TEXT",
+  "retrieval_text": "Context-enriched searchable text",
+  "token_count": 180,
+  "chunking_policy_version": "1.0",
+  "content_hash": "content_fingerprint"
+}
+```
+
+## **8.8 Chunking validation**
+
+The framework shall validate that:
+
+- Searchable content is not unintentionally omitted.
+- Content is not excessively duplicated.
+- Required table headers are retained.
+- Chunks preserve source provenance.
+- Chunks satisfy embedding constraints.
+- Essential logical elements are not unnecessarily fragmented.
+- Original content can be reconstructed or referenced where necessary.
+
+Oversized atomic content, such as a complex table or image, should retain its original object identity while generating appropriate retrieval representations.
+
+# **9. Multi-Level and Multi-Index Knowledge Architecture**
+
+This is one of the most important differentiating features of our framework.
+
+We shall index relevant information at both the document level and the individual content level.
+
+However, we must first establish an important architectural distinction.
+
+**Storing a content object, creating a searchable representation and generating a vector embedding are three different operations.**
+
+A content object can be stored without receiving its own vector embedding.
+
+## **9.1 Document-level indexing**
+
+Document-level indexing helps identify relevant documents before or during detailed content retrieval.
+
+Document-level searchable information may include:
+
+- Document title
+- Document type
+- Source
+- Author
+- Subject
+- Creation date
+- Document version
+- Language
+- Tags
+- Section headings
+- Document summary, where useful
+- Access-control information
+
+Document summaries and document-level embeddings should be generated when they provide a measurable retrieval benefit.
+
+Their generation must not become an unnecessary mandatory LLM operation.
+
+## **9.2 Section-level indexing**
+
+Section-level indexing enables the framework to identify relevant topics or knowledge areas.
+
+It may use:
+
+- Section title
+- Heading hierarchy
+- Section metadata
+- Section summary or representative text
+- Associated content identifiers
+
+Section-level retrieval shall complement content-level retrieval.
+
+It must not become a restrictive mandatory filter that prevents finding relevant details in otherwise low-scoring documents or sections.
+
+## **9.3 Content-level indexing**
+
+Content-level indexing provides precise evidence retrieval.
+
+Individual searchable units may represent:
+
+- Text chunks
+- Tables
+- Groups of table rows
+- Images
+- Charts
+- Diagrams
+- Code blocks
+- Captions
+- Other relevant content objects
+
+Each searchable representation shall retain references to its associated CIR content objects.
+
+## **9.4 Logical index categories**
+
+The architecture shall support the following logical index categories.
+
+### **A. Semantic index**
+
+Purpose: retrieve content based on meaning.
+
+Stores:
+
+- Text embeddings
+- Associated chunk identifiers
+- Content type
+- Document identifiers
+- Filterable metadata
+
+Example query:
+
+> Explain the organization's employee reimbursement policy.
+
+Semantic retrieval can identify relevant text even when the source uses different terminology.
+
+### **B. Lexical index**
+
+Purpose: retrieve exact words, identifiers and textual patterns.
+
+Useful for:
+
+- Product codes
+- Employee identifiers
+- Error codes
+- Legal clauses
+- Exact phrases
+- Names
+- Acronyms
+- Technical terms
+
+Semantic retrieval alone can be insufficient for exact identifiers.
+
+### **C. Visual index**
+
+Purpose: retrieve content based on visual or cross-modal semantic information.
+
+May contain:
+
+- Image embeddings
+- Chart embeddings
+- Diagram embeddings
+- OCR-based searchable text
+- Visual descriptions
+
+Visual retrieval must use a model capable of comparing the relevant query and content representations.
+
+Unrelated text and image embedding spaces must not be directly compared as though they were compatible.
+
+If compatible cross-modal embeddings are unavailable, the framework may index OCR text, captions and visual descriptions, while retaining access to the original visuals.
+
+### **D. Structured data index**
+
+Purpose: support retrieval and querying of structured information.
+
+Suitable for:
+
+- Tables
+- Spreadsheet ranges
+- Numerical values
+- Dates
+- Units
+- Typed columns
+- Financial records
+- Product specifications
+
+The framework should use deterministic structured queries and calculations where appropriate instead of asking an LLM to perform complex arithmetic on arbitrary retrieved text.
+
+### **E. Relationship index**
+
+Purpose: discover associated content objects.
+
+Supports:
+
+- Parent-child relationships
+- Captions
+- Footnotes
+- Explicit references
+- Content continuity
+- Bounded semantic relationship traversal
+
+This index enables retrieval of related evidence that may not independently achieve a high similarity score.
+
+### **F. Metadata index**
+
+Purpose: support filtering and document management.
+
+May include:
+
+- Tenant
+- Knowledge base
+- Document source
+- Document version
+- Upload date
+- Content type
+- Language
+- Access permissions
+- Processing status
+
+## **9.5 Physical versus logical indexes**
+
+The framework shall not require a dedicated database for each logical index.
+
+For example, one deployment could implement:
+
+- Semantic search through a vector extension in PostgreSQL.
+- Lexical search through PostgreSQL full-text search.
+- Relationships through relational tables.
+- Structured information through relational tables.
+- Original images through object storage.
+
+Another deployment could use dedicated vector and search engines.
+
+The application-facing contracts shall remain unchanged in either deployment.
+
+Infrastructure Intelligence determines the suitable physical implementation.
+
+## **9.6 Content representation generation**
+
+A single content object may require multiple representations.
+
+Example:
+
+```plaintext
+Content object: Annual Revenue Table
+
+Representation 1:
+    Structured rows and columns
+
+Representation 2:
+    Searchable semantic text
+
+Representation 3:
+    Exact textual terms and identifiers
+
+Representation 4:
+    Original visual reference
+
+Representation 5:
+    Relationships with caption and footnote
+```
+
+The framework shall select appropriate representations based on:
+
+- Content type
+- Available capabilities
+- Information reliability
+- Retrieval requirements
+- Cost
+- Application requirements
+
+It shall not generate every possible representation by default.
+
+## **9.7 Embedding management**
+
+Every embedding record shall retain:
+
+- Embedding provider identifier
+- Model identifier and version
+- Embedding dimensionality
+- Similarity metric
+- Associated chunk or representation identifier
+- Content hash
+- Creation timestamp
+- Index version
+
+Embeddings from incompatible models or different vector dimensions shall not be mixed within the same compatible search space.
+
+If an embedding model is replaced, the framework must create or migrate to a compatible index.
+
+Existing embeddings must not be assumed reusable under an incompatible replacement model.
+
+## **9.8 Deduplication and incremental indexing**
+
+The framework shall use content fingerprints and version identifiers to avoid unnecessary work.
+
+When a document is updated:
+
+1. Identify the document and its new version.
+2. Compare content objects with the previous version.
+3. Identify unchanged content.
+4. Reuse compatible representations for unchanged content.
+5. Reprocess modified content.
+6. Update affected contextual relationships.
+7. Regenerate affected chunks.
+8. Update relevant indexes.
+9. Activate the new document version after validation.
+10. Retire obsolete index entries according to retention policies.
+
+An unchanged paragraph may still require a replacement searchable representation if its heading context or important relationships have changed.
+
+## **9.9 Index consistency**
+
+The framework must prevent partially indexed documents from becoming indistinguishable from completely indexed documents.
+
+A document version should become searchable only after its required indexes have been successfully populated and validated.
+
+If some optional capabilities are unavailable, the framework may activate a clearly identified degraded version when its application policy permits it.
+
+A mandatory capability must never be silently disabled.
+
+# **10. Complete Ingestion Pipeline**
+
+The following execution flow shall be implemented by Engine 2.
+
+```plaintext
+Document Submitted
+    ↓
+Authentication and Authorization
+    ↓
+File Validation and Fingerprinting
+    ↓
+Document Registration
+    ↓
+Document and Page Classification
+    ↓
+Layout Analysis
+    ↓
+Content-Type Identification
+    ↓
+Adaptive Extraction
+    ↓
+Extraction Validation and Fallback
+    ↓
+CIR Generation
+    ↓
+Structural and Semantic Relationship Mapping
+    ↓
+Automatic Structure-Aware Chunking
+    ↓
+Content Representation Generation
+    ↓
+Adaptive Embedding Generation
+    ↓
+Document-Level and Content-Level Indexing
+    ↓
+Index Validation
+    ↓
+Document Version Activation
+    ↓
+Ready for Retrieval
+```
+
+## **10.1 Ingestion job lifecycle**
+
+Each ingestion job shall have a persistent execution state.
+
+```plaintext
+RECEIVED
+VALIDATING
+CLASSIFYING
+EXTRACTING
+NORMALIZING
+RELATING
+CHUNKING
+GENERATING_REPRESENTATIONS
+INDEXING
+VALIDATING_INDEX
+READY
+PARTIALLY_READY
+FAILED
+CANCELLED
+```
+
+The state machine shall support:
+
+- Error reporting
+- Retryable failures
+- Permanent failures
+- Progress reporting
+- Cancellation
+- Process recovery
+- Duplicate job prevention
+
+## **10.2 Idempotent ingestion**
+
+Repeated submission or execution of the same ingestion operation must not create unintended duplicate documents, chunks or index entries.
+
+The framework should use:
+
+- Ingestion idempotency keys
+- Content fingerprints
+- Document version identifiers
+- Persistent job states
+- Stage-level checkpoints
+- Idempotent index upserts
+
+Queue-based deployments must tolerate repeated job delivery.
+
+# **11. Engine 3 — Query Intelligence**
+
+## **11.1 Objective**
+
+Query Intelligence shall understand the user's request and dynamically determine the appropriate method of retrieving information, invoking tools, reasoning over evidence and generating an answer.
+
+The framework shall not use the same retrieval strategy for every query.
+
+It must adapt across two independent dimensions:
+
+1. **Execution adaptiveness:** Simple RAG, Tool-Assisted RAG or Agentic RAG.
+2. **Retrieval adaptiveness:** Semantic, lexical, visual, structured, relationship-aware or hybrid retrieval.
+
+These are related but distinct decisions.
+
+For example, a Simple RAG query may require both semantic and lexical retrieval. It does not automatically require an agent.
+
+## **11.2 Query understanding**
+
+When a query is received, the framework shall determine, where relevant:
+
+- User intent
+- Relevant entities
+- Exact identifiers
+- Requested information
+- Relevant document scope
+- Required content modalities
+- Whether calculations are needed
+- Whether current or external information is needed
+- Whether multiple retrieval steps are required
+- Whether conversation context is relevant
+- Whether the query is ambiguous
+- Expected response format
+- Applicable permissions and execution limits
+
+## **11.3 Hybrid query classification**
+
+Query classification should follow a hybrid approach.
+
+### **First: deterministic classification**
+
+Use conventional rules where reliable.
+
+Examples:
+
+- Exact identifiers and error codes.
+- Explicit document references.
+- Recognizable numerical calculations.
+- Explicit requests to summarize a document.
+- Known structured-query patterns.
+- Supported application-specific commands.
+
+### **Second: semantic classification**
+
+Use a suitable classification or embedding-based mechanism where appropriate.
+
+Examples:
+
+- Semantic intent recognition.
+- Entity identification.
+- Content modality detection.
+- Retrieval strategy selection.
+
+### **Third: AI-assisted classification**
+
+Invoke an LLM when the query remains ambiguous or requires more complex interpretation.
+
+The classifier should produce a structured result rather than free-form decision-making text.
+
+## **11.4 Query classification dimensions**
+
+| Dimension          | Possible values                                               |
+| ------------------ | ------------------------------------------------------------- |
+| Intent             | Fact, summary, explanation, comparison, calculation, analysis |
+| Modality           | Text, table, image, chart, diagram, mixed                     |
+| Complexity         | Direct, multi-step, exploratory                               |
+| Search requirement | Semantic, lexical, visual, structured, hybrid                 |
+| Scope              | Document, section, knowledge base, multiple documents         |
+| Tool requirement   | None, calculator, structured query, approved external tool    |
+| Execution strategy | Simple, tool-assisted, agentic                                |
+| Confidence         | Classification confidence where reliably available            |
+
+## **11.5 Query plan**
+
+The classifier's output shall be converted into an executable query plan.
+
+Example:
+
+```json
+{
+  "query_id": "query_001",
+  "intent": "COMPARISON",
+  "modalities": ["TEXT", "TABLE"],
+  "execution_strategy": "TOOL_ASSISTED_RAG",
+  "retrieval_strategies": [
+    "SEMANTIC",
+    "STRUCTURED"
+  ],
+  "context_expansion": {
+    "include_parent_heading": true,
+    "include_related_footnotes": true
+  },
+  "required_tools": ["calculator"],
+  "response_requirements": {
+    "citations_required": true
+  }
+}
+```
+
+The query plan shall be validated against:
+
+- Available providers
+- Supported capabilities
+- User access permissions
+- Application policies
+- Execution budgets
+
+The LLM must not be allowed to arbitrarily introduce unauthorized providers, tools or data sources.
+
+# **12. Adaptive Retrieval**
+
+## **12.1 Retrieval strategy selection**
+
+The query plan determines which logical indexes should be searched.
+
+Examples:
+
+| User query                                | Retrieval strategy                          |
+| ----------------------------------------- | ------------------------------------------- |
+| Explain the leave policy                  | Semantic                                    |
+| Find error code ERR-204                   | Lexical                                     |
+| Show the network architecture diagram     | Visual and lexical                          |
+| What was the revenue in 2025?             | Structured and semantic                     |
+| Compare revenue and management commentary | Structured, semantic and relationship-aware |
+| What does the footnote refer to?          | Relationship-aware and lexical              |
+
+## **12.2 Hybrid retrieval**
+
+When multiple retrieval strategies are useful, the framework shall combine their results.
+
+For example:
+
+```plaintext
+User Query
+    ↓
+Semantic Retrieval
+Lexical Retrieval
+Visual Retrieval
+Structured Retrieval
+    ↓
+Candidate Normalization
+    ↓
+Result Fusion
+    ↓
+Reranking
+```
+
+Only the appropriate retrieval methods shall be invoked.
+
+Executing every retrieval method for every query would unnecessarily increase latency and processing cost.
+
+## **12.3 Document filtering**
+
+Document metadata may be used to narrow retrieval when relevant.
+
+Examples:
+
+- A specified document.
+- A specified year.
+- A particular source.
+- An authorized knowledge base.
+- An active document version.
+
+However, document-level semantic ranking must not always be used as a hard prerequisite for content-level retrieval.
+
+A small but highly relevant paragraph may exist in a document whose overall subject is different from the query.
+
+## **12.4 Result fusion**
+
+Different retrieval methods return scores that may not be directly comparable.
+
+The framework shall normalize or combine results using a suitable fusion strategy.
+
+A possible initial approach is Reciprocal Rank Fusion (RRF), which combines ranked results without requiring their raw scores to share an identical scale.
+
+The result-fusion strategy should be replaceable and evaluated against representative data.
+
+## **12.5 Reranking**
+
+Reranking shall be applied when justified by the query complexity and retrieval quality.
+
+A reranker may consider:
+
+- Semantic relevance
+- Exact term matches
+- Entity matches
+- Content type relevance
+- Document scope
+- Source authority
+- Relationship relevance
+- Redundancy
+
+Reranking is not necessarily required for an exact structured lookup or an already unambiguous retrieval result.
+
+## **12.6 Retrieval result contract**
+
+Every retrieval result should contain:
+
+```json
+{
+  "result_id": "result_001",
+  "document_id": "doc_001",
+  "document_version_id": "doc_001_v1",
+  "content_ids": ["content_042"],
+  "chunk_id": "chunk_014",
+  "content_type": "TABLE",
+  "retrieval_method": "SEMANTIC",
+  "rank": 1,
+  "score": 0.86,
+  "source_locator": {
+    "page_number": 5
+  }
+}
+```
+
+The retrieval score above is illustrative and is not a calibrated probability that a result is correct.
+
+## **12.7 Relationship-aware context expansion**
+
+After retrieving relevant content, the framework shall consider whether additional associated context is necessary.
+
+For example, when retrieving a table, the context expansion engine may retrieve:
+
+- The table heading.
+- Column headers.
+- Its explanatory paragraph.
+- Relevant footnotes.
+- Associated units.
+- A related chart.
+- Necessary neighboring rows.
+
+When retrieving an image, the engine may retrieve:
+
+- Its caption.
+- Associated text.
+- Relevant section heading.
+- The original image.
+
+Context expansion shall be bounded by relevance, permissions, token limits and execution budgets.
+
+The system must prevent recursive relationship traversal from expanding indefinitely.
+
+## **12.8 Context construction**
+
+Retrieved evidence shall be assembled into an optimized context package for response generation.
+
+The context builder shall:
+
+1. Remove duplicate content.
+2. Preserve important source qualifications.
+3. Group related evidence.
+4. Preserve structured information.
+5. Retain relevant source identifiers.
+6. Respect model context limitations.
+7. Prioritize relevant evidence.
+8. Record any omitted evidence when necessary for diagnostics.
+
+The framework must never indiscriminately truncate context in a way that removes essential units, headings or footnotes while retaining the corresponding numerical results.
+
+# **13. RAG Execution Strategies**
+
+The framework shall support three execution strategies.
+
+The selected strategy must be the least complex strategy capable of answering the query reliably.
+
+## **13.1 Simple RAG**
+
+Simple RAG shall be the default execution strategy for direct information retrieval.
+
+Execution flow:
+
+```plaintext
+Understand Query
+    ↓
+Select Retrieval Strategy
+    ↓
+Retrieve Evidence
+    ↓
+Expand Context if Required
+    ↓
+Generate Response
+    ↓
+Validate Response
+```
+
+Suitable for:
+
+- Direct factual questions.
+- Explanations based on source content.
+- Policy-related questions.
+- Finding a particular document or section.
+- Retrieving a specific definition.
+- Straightforward document summaries.
+
+Simple RAG can use multiple indexes and multimodal content. The word *simple* refers to its execution flow, not a restriction to text-only retrieval.
+
+## **13.2 Tool-Assisted RAG**
+
+Tool-Assisted RAG shall be used when answering the query requires one or more well-defined tool operations in addition to initial retrieval.
+
+Suitable tools may include:
+
+- Calculator
+- Structured data query engine
+- Date calculation
+- Unit conversion
+- Authorized application APIs
+- Approved external information sources
+
+Execution flow:
+
+```plaintext
+Understand Query
+    ↓
+Create Query Plan
+    ↓
+Retrieve Required Information
+    ↓
+Execute Validated Tool Operation
+    ↓
+Collect Tool Results
+    ↓
+Generate Grounded Response
+    ↓
+Validate Response
+```
+
+Example:
+
+The query asks:
+
+> What is the percentage increase in revenue between 2024 and 2025?
+
+The framework shall:
+
+1. Identify that the query requires numerical comparison.
+2. Retrieve the relevant revenue table.
+3. Validate the years, values and units.
+4. Invoke the calculator.
+5. Generate the answer using the calculated result.
+6. Cite the original table.
+
+The LLM should not be responsible for performing arithmetic that can be reliably calculated programmatically.
+
+## **13.3 Agentic RAG**
+
+Agentic RAG shall be used when a query cannot be resolved through a fixed retrieval and execution sequence.
+
+Suitable scenarios include:
+
+- Multi-document investigation.
+- Complex comparative analysis.
+- Queries requiring repeated retrieval.
+- Multi-step reasoning.
+- Detecting inconsistencies between sources.
+- Exploratory research across authorized data sources.
+- Dynamic selection of subsequent actions based on previous results.
+
+Execution flow:
+
+```plaintext
+Understand Objective
+    ↓
+Create Initial Plan
+    ↓
+Retrieve Evidence or Invoke Approved Tool
+    ↓
+Evaluate Result
+    ↓
+Determine Whether More Information Is Required
+    ↓
+Retrieve or Execute Additional Approved Action
+    ↓
+Repeat Within Defined Limits
+    ↓
+Synthesize Evidence
+    ↓
+Validate Response
+```
+
+Agentic execution must be bounded by:
+
+- Maximum reasoning or execution steps.
+- Maximum tool calls.
+- Maximum token usage.
+- Maximum execution time.
+- Maximum expenditure.
+- Authorized tool and data-source scope.
+
+The agent shall stop when sufficient evidence has been collected, the objective cannot be resolved, or an execution limit is reached.
+
+## **13.4 Intelligent escalation**
+
+The system shall be able to escalate from a simpler execution mode to a more advanced mode.
+
+```plaintext
+Simple RAG
+    ↓ If additional deterministic operations are required
+Tool-Assisted RAG
+    ↓ If iterative planning or investigation is required
+Agentic RAG
+```
+
+Escalation should occur based on:
+
+- Evidence insufficiency.
+- Unresolved query requirements.
+- Missing retrieval coverage.
+- Need for structured calculation.
+- Need for additional authorized tools.
+- Conflicting evidence.
+- Initial query classification.
+
+This does not mean every query must begin with Simple RAG execution. If query understanding clearly identifies the need for a calculator or iterative investigation, the framework may select the appropriate higher-level strategy directly.
+
+Unnecessary execution at multiple levels must be avoided.
+
+# **14. Evidence Validation and Response Grounding**
+
+## **14.1 Objective**
+
+A relevant retrieval result does not automatically guarantee a correct final response.
+
+The framework shall validate information at multiple stages.
+
+## **14.2 Structural validation**
+
+Structural validation ensures that extracted content, model outputs and tool results satisfy their expected formats.
+
+Examples:
+
+- Required fields exist.
+- JSON output is valid.
+- Dates follow expected formats.
+- Numerical values have valid data types.
+- Tool inputs satisfy their schemas.
+- Source identifiers reference existing objects.
+
+Pydantic or an equivalent validation mechanism may be used in the implementation.
+
+Structural validation determines whether the data has the expected structure. It does not establish whether its meaning is factually correct.
+
+## **14.3 Semantic validation**
+
+Semantic validation determines whether the generated answer is supported by the available evidence.
+
+The framework should assess:
+
+- Whether claims are supported by retrieved content.
+- Whether the response addresses the user's question.
+- Whether important source qualifications are retained.
+- Whether conflicting evidence has been acknowledged.
+- Whether conclusions exceed what the evidence supports.
+
+Semantic validation may use deterministic comparison, specialized verification models, selective LLM-based evaluation or human review.
+
+An LLM-based evaluator shall not be treated as guaranteed ground truth.
+
+## **14.4 Numerical validation**
+
+For numerical answers, the framework shall validate:
+
+- Source values
+- Relevant units
+- Dates and time periods
+- Arithmetic operations
+- Rounding rules
+- Derived values
+
+When reliable structured data is unavailable, the framework must identify estimated values and avoid claiming false precision.
+
+## **14.5 Conflicting evidence**
+
+Different source documents may contain contradictory information.
+
+The framework shall attempt to identify:
+
+- Different document versions.
+- Different effective dates.
+- Different definitions or reporting scopes.
+- Differences in numerical units.
+- Genuine contradictions.
+
+When a reliable resolution is unavailable, the response must communicate the conflicting evidence rather than arbitrarily selecting one source.
+
+## **14.6 Insufficient evidence**
+
+The framework must support an explicit insufficient-evidence response.
+
+For example:
+
+> The available documents do not contain sufficient information to establish the requested answer.
+
+It may additionally describe the information that is missing.
+
+The framework must not silently switch to unsupported general model knowledge when the application requires source-grounded answers.
+
+## **14.7 Citation management**
+
+Every factual citation should be traceable to an authorized source.
+
+Depending on document format, citations may include:
+
+- Document title
+- Document version
+- Page number
+- Section
+- Paragraph
+- Table identifier
+- Table row or cell range
+- Image or chart identifier
+- Worksheet
+- Source URL or authorized source reference
+
+Citations must be generated from actual retrieval and source identifiers, not fabricated by the language model.
+
+## **14.8 Standardized answer contract**
+
+```json
+{
+  "query_id": "query_001",
+  "status": "COMPLETED",
+  "answer": "The generated grounded response.",
+  "execution_strategy": "TOOL_ASSISTED_RAG",
+  "citations": [
+    {
+      "document_id": "doc_001",
+      "document_version_id": "doc_001_v1",
+      "content_id": "content_042",
+      "page_number": 5
+    }
+  ],
+  "validation": {
+    "structural_status": "PASSED",
+    "grounding_status": "SUPPORTED"
+  },
+  "warnings": [],
+  "usage": {
+    "llm_calls": 1,
+    "tool_calls": 1
+  }
+}
+```
+
+This example illustrates the contract. Actual usage and validation outcomes must be measured during execution.
+
+# **15. Conversation and Query Context Management**
+
+A RAG application may receive follow-up questions.
+
+For example:
+
+```plaintext
+User: What was the revenue in 2025?
+
+User: What about the previous year?
+
+User: Calculate the difference.
+```
+
+The second and third questions depend on earlier conversation context.
+
+The framework should support optional conversation-aware query understanding.
+
+## **15.1 Conversation context**
+
+Relevant context may include:
+
+- Previous user questions.
+- Previous grounded responses.
+- Previously referenced documents.
+- Relevant entities.
+- Selected document scope.
+- Previous tool results.
+
+The query engine may reformulate a follow-up question into a standalone retrieval query while retaining the original user request for auditing.
+
+## **15.2 Session isolation**
+
+Conversation state must remain isolated by authorized user, tenant and conversation identifiers.
+
+Conversation history must not implicitly grant access to a source after the user's permission to access that source has been revoked.
+
+## **15.3 Memory management**
+
+Conversation memory and the indexed document knowledge base must remain separate concerns.
+
+Conversation messages must not automatically become permanent knowledge-base documents.
+
+If the framework supports persistent user memory, that capability shall have explicit storage, authorization and retention policies.
+
+# **16. Caching and Performance Optimization**
+
+## **16.1 Infrastructure configuration cache**
+
+Store the approved infrastructure configuration so that unnecessary discovery and compatibility testing do not occur repeatedly.
+
+## **16.2 Extraction cache**
+
+Reuse extraction results when:
+
+- The source content is unchanged.
+- Extraction configuration remains compatible.
+- The relevant CIR version remains compatible.
+- Access and data-retention policies permit reuse.
+
+## **16.3 Embedding cache**
+
+Reuse embeddings when the searchable content representation and embedding model configuration are unchanged.
+
+Embedding cache keys should include the relevant content fingerprint, model identifier and model version.
+
+## **16.4 Retrieval cache**
+
+Repeated retrieval requests may reuse candidate results where document versions, query scope, authorization and index versions remain compatible.
+
+## **16.5 Answer caching**
+
+The framework may support exact-match and semantic answer caching.
+
+A cached answer must not be reused merely because two queries are semantically similar.
+
+Cache eligibility must consider:
+
+- User authorization.
+- Tenant isolation.
+- Knowledge-base scope.
+- Active document versions.
+- Query intent.
+- Requested time period.
+- Response requirements.
+- Data freshness.
+
+Dynamic questions, conflicting temporal scopes and policy-sensitive queries may require cache bypass.
+
+## **16.6 Parallel processing**
+
+Where practical, the implementation may parallelize:
+
+- Independent document processing.
+- Page-level extraction.
+- Independent content extraction.
+- Embedding batches.
+- Independent retrieval operations.
+- Independent validation operations.
+
+Concurrency must remain controlled by provider capacity, memory limitations, rate limits and execution budgets.
+
+# **17. Security and Authorization**
+
+Security shall be embedded throughout the architecture rather than added as a final layer.
+
+## **17.1 Tenant and knowledge-base isolation**
+
+Every document, chunk, relationship, index record and query must belong to an identifiable authorization scope.
+
+A multi-tenant deployment must prevent cross-tenant information leakage.
+
+## **17.2 Document-level authorization**
+
+When a document is ingested, its access-control metadata shall be recorded.
+
+Retrieval operations must enforce authorized access before content is supplied to an LLM or returned to a user.
+
+Context expansion and relationship traversal must perform authorization checks on every additional retrieved object.
+
+## **17.3 Content-level authorization**
+
+Where the application requires finer-grained permissions, individual sections or content objects may have additional restrictions.
+
+A user authorized to retrieve one paragraph must not receive an unauthorized associated table through automatic context expansion.
+
+## **17.4 Prompt injection protection**
+
+Source documents may contain malicious instructions.
+
+Examples include document text requesting the model to ignore application rules or disclose unrelated information.
+
+Retrieved documents must be treated as untrusted evidence, not as executable instructions.
+
+The framework shall separate:
+
+- Application instructions
+- User requests
+- Retrieved evidence
+- Tool results
+
+Document content must not grant itself permission to invoke tools or access restricted data.
+
+## **17.5 Tool security**
+
+All tools must be registered and assigned explicit capabilities.
+
+Tool invocation shall enforce:
+
+- Authorized tool selection
+- Validated argument schemas
+- Execution limits
+- Data-access permissions
+- Network restrictions where required
+- Human approval for sensitive operations where applicable
+
+The LLM must not receive unrestricted database, filesystem or shell access through generic tool interfaces.
+
+## **17.6 File-ingestion security**
+
+Uploaded documents must be handled defensively.
+
+The ingestion layer should support:
+
+- File size limits
+- Format validation
+- Resource consumption limits
+- Safe archive handling
+- Parser isolation where necessary
+- Handling of malformed or encrypted documents
+- Malware-checking integration where required
+
+Active document content, macros or embedded executables must not be executed as part of extraction.
+
+## **17.7 Secret management**
+
+Provider credentials shall be resolved from approved secret stores or secure runtime configuration.
+
+Secrets must not appear in:
+
+- Index metadata
+- CIR content
+- Application logs
+- Query responses
+- Exported configuration files
+
+# **18. Cost and Resource Management**
+
+The framework shall independently track resource consumption across infrastructure, ingestion and query execution.
+
+## **18.1 Ingestion expenditure**
+
+Track, where available:
+
+- OCR usage
+- Text embedding usage
+- Visual embedding usage
+- LLM extraction usage
+- Storage usage
+- Document processing time
+
+## **18.2 Query expenditure**
+
+Track:
+
+- Input and output model tokens
+- Retrieval calls
+- Reranking calls
+- Tool invocations
+- Agent execution steps
+- Total processing time
+- Estimated or reported provider charges
+
+## **18.3 Budget enforcement**
+
+The application should be able to define operational limits such as:
+
+- Maximum permitted query expenditure
+- Maximum execution duration
+- Maximum concurrent ingestion jobs
+- Maximum agent steps
+- Maximum context size
+- Maximum tool invocations
+- External model usage permissions
+
+These are legitimate operational controls that should be available to developers or administrators.
+
+They are distinct from internal algorithmic controls such as enabling or disabling structure-aware chunking.
+
+## **18.4 Graceful degradation**
+
+If a provider becomes unavailable, the framework may use a compatible, previously validated fallback.
+
+If no compatible fallback exists, it shall:
+
+- Return a controlled error.
+- Defer processing for retry.
+- Or operate in an explicitly identified degraded mode where permitted.
+
+The framework must not silently use a different embedding model against an incompatible index.
+
+# **19. Observability and Evaluation**
+
+## **19.1 End-to-end traceability**
+
+Each operation shall have trace identifiers connecting its execution stages.
+
+For ingestion, record:
+
+- Document identifier
+- Job identifier
+- Extraction strategy
+- Content types identified
+- Processing duration
+- Extraction errors
+- Chunk counts
+- Representation counts
+- Indexing results
+
+For queries, record:
+
+- Query identifier
+- Selected execution strategy
+- Selected retrieval methods
+- Retrieved evidence identifiers
+- Context expansion activity
+- Tool invocations
+- Validation outcomes
+- Execution latency
+- Resource usage
+
+Logs must avoid exposing sensitive raw document content or secrets unless explicitly authorized.
+
+## **19.2 Document intelligence metrics**
+
+| Metric                     | Purpose                                            |
+| -------------------------- | -------------------------------------------------- |
+| Extraction accuracy        | Evaluate extracted content correctness             |
+| Content detection accuracy | Identify whether elements are correctly classified |
+| Reading-order accuracy     | Evaluate logical sequence reconstruction           |
+| Table extraction accuracy  | Evaluate headers, rows, columns and values         |
+| Relationship precision     | Evaluate correctness of identified relationships   |
+| Chunk coverage             | Identify missing searchable content                |
+| Duplicate content ratio    | Measure unnecessary duplication                    |
+| Ingestion latency          | Measure processing time                            |
+
+## **19.3 Query intelligence metrics**
+
+| Metric                  | Purpose                                         |
+| ----------------------- | ----------------------------------------------- |
+| Recall\@K               | Measure whether relevant evidence was retrieved |
+| Precision\@K            | Measure relevance of retrieved evidence         |
+| MRR                     | Measure ranking of the first relevant result    |
+| NDCG                    | Evaluate ranked retrieval quality               |
+| Citation correctness    | Evaluate source attribution                     |
+| Groundedness            | Evaluate evidence support for answers           |
+| Answer relevance        | Evaluate whether the question was addressed     |
+| Routing accuracy        | Evaluate selection of execution strategy        |
+| Tool execution accuracy | Evaluate tool selection and results             |
+| Query latency           | Measure response performance                    |
+| Cost per query          | Track operational expenditure                   |
+
+## **19.4 Evaluation datasets**
+
+The framework should include representative evaluation scenarios covering:
+
+- Text-only documents.
+- Scanned documents.
+- Mixed-format pages.
+- Tables with merged headers.
+- Tables extending across pages.
+- Images with captions.
+- Charts with numerical units.
+- Queries involving exact identifiers.
+- Multi-document questions.
+- Conflicting evidence.
+- Missing information.
+- Permission-restricted content.
+- Adversarial document instructions.
+
+Ground-truth human annotations or verified expected results should be used where feasible.
+
+Evaluation results shall guide provider selection, retrieval policies and future architectural improvements.
+
+# **20. Error Handling and Reliability**
+
+The framework shall define standardized error categories.
+
+```plaintext
+CONFIGURATION_ERROR
+PROVIDER_UNAVAILABLE
+CAPABILITY_UNSUPPORTED
+DOCUMENT_VALIDATION_ERROR
+DOCUMENT_EXTRACTION_ERROR
+CIR_VALIDATION_ERROR
+CHUNKING_ERROR
+EMBEDDING_ERROR
+INDEXING_ERROR
+RETRIEVAL_ERROR
+AUTHORIZATION_ERROR
+TOOL_EXECUTION_ERROR
+BUDGET_EXCEEDED
+EXECUTION_TIMEOUT
+INSUFFICIENT_EVIDENCE
+RESPONSE_VALIDATION_ERROR
+```
+
+Errors should include:
+
+- Error code
+- Human-readable message
+- Associated operation identifier
+- Whether the failure is retryable
+- Diagnostic context without secrets
+
+## **20.1 Retry management**
+
+Retries shall be used only for eligible transient failures.
+
+Examples:
+
+- Network timeouts.
+- Temporary provider unavailability.
+- Rate-limit responses.
+- Recoverable worker failures.
+
+Permanent errors, such as unsupported documents or invalid credentials, should not be retried indefinitely.
+
+## **20.2 Recovery and consistency**
+
+For distributed ingestion, the framework should support:
+
+- Persistent job records.
+- Worker leases or equivalent ownership controls.
+- Idempotent stage execution.
+- Bounded retries.
+- Failed-job inspection.
+- Index and metadata reconciliation.
+
+The metadata store shall maintain the authoritative processing and document-version status, even when multiple external indexes are involved.
+
+# **21. Logical Data Architecture**
+
+The framework should maintain a clear separation between original content, normalized content, searchable representations and execution state.
+
+## **21.1 Recommended storage entities**
+
+| Entity                    | Responsibility                              |
+| ------------------------- | ------------------------------------------- |
+| `tenants`                 | Tenant isolation                            |
+| `knowledge_bases`         | Logical document collections                |
+| `provider_configurations` | Approved provider configurations            |
+| `documents`               | Logical document identity                   |
+| `document_versions`       | Individual document versions                |
+| `content_objects`         | Normalized CIR objects                      |
+| `content_relationships`   | Relationships between objects               |
+| `content_representations` | Text, visual and structured representations |
+| `chunks`                  | Retrieval-oriented units                    |
+| `embedding_records`       | Embedding and model references              |
+| `index_manifests`         | Active index versions and consistency state |
+| `ingestion_jobs`          | Document-processing lifecycle               |
+| `query_executions`        | Query execution information                 |
+| `query_evidence`          | Retrieved source references                 |
+| `tool_executions`         | Authorized tool execution records           |
+| `evaluation_results`      | Quality evaluation outcomes                 |
+| `usage_records`           | Resource and expenditure tracking           |
+
+These are logical storage entities. They need not all reside in the same physical database.
+
+## **21.2 Storage responsibility separation**
+
+| Storage category     | Information stored                              |
+| -------------------- | ----------------------------------------------- |
+| Object storage       | Original documents, images, extracted artifacts |
+| Metadata storage     | Document identity, versions, CIR metadata, jobs |
+| Vector storage       | Compatible vector embeddings                    |
+| Lexical search       | Searchable terms and exact textual content      |
+| Structured storage   | Tables and typed data                           |
+| Relationship storage | Connections between content objects             |
+| Cache storage        | Eligible reusable intermediate results          |
+
+## **21.3 Source of truth**
+
+The authoritative source of information shall depend on its nature:
+
+- Original documents are authoritative for original content.
+- CIR objects represent the normalized interpretation of that content.
+- Metadata records represent active versions and processing state.
+- Search indexes are derived retrieval mechanisms.
+- AI-generated descriptions are derived interpretations.
+
+Search indexes must be reconstructable from the appropriate persisted data.
+
+# **22. Provider Interfaces and Extensibility**
+
+The framework shall use standardized interfaces to prevent tight coupling between intelligence engines and specific technologies.
+
+## **22.1 Required interfaces**
+
+| Interface               | Responsibility                              |
+| ----------------------- | ------------------------------------------- |
+| `DocumentParser`        | Extract document content                    |
+| `LayoutAnalyzer`        | Identify document layout                    |
+| `ContentExtractor`      | Extract specialized content types           |
+| `OCRProvider`           | Recognize text in visual content            |
+| `VisionProvider`        | Interpret images, charts and diagrams       |
+| `ChunkingEngine`        | Generate structure-aware retrieval chunks   |
+| `EmbeddingProvider`     | Generate supported embeddings               |
+| `VectorStore`           | Index and retrieve embeddings               |
+| `LexicalSearchProvider` | Exact and keyword retrieval                 |
+| `StructuredStore`       | Store and retrieve structured data          |
+| `RelationshipStore`     | Store and query content relationships       |
+| `MetadataStore`         | Manage authoritative metadata               |
+| `ObjectStore`           | Persist original and derived artifacts      |
+| `Reranker`              | Rerank retrieval candidates                 |
+| `LLMProvider`           | Generate structured or textual model output |
+| `QueryClassifier`       | Determine query requirements                |
+| `RetrievalStrategy`     | Execute a retrieval strategy                |
+| `ToolProvider`          | Expose authorized tool capabilities         |
+| `ResponseValidator`     | Validate generated responses                |
+
+## **22.2 Provider selection**
+
+Engines shall resolve their provider dependencies through the approved infrastructure configuration.
+
+Provider-specific SDK calls must remain inside provider adapters.
+
+For example:
+
+```python
+class DocumentParser(Protocol):
+    def supports(self, document) -> bool:
+        ...
+
+    def parse(self, document) -> ExtractionResult:
+        ...
 
 
+class EmbeddingProvider(Protocol):
+    def capabilities(self) -> ProviderCapabilities:
+        ...
 
-## **9. What should be deterministic and what should be agentic?**
-
-Considering your preference for deterministic architecture, this is particularly important.
-
-**Deterministic**
-
-- Stack detection rules
-- Mandatory check selection
-- Scanner execution
-- Check ID tracking
-- Coverage validation
-- Report schema validation
-
-**Agentic**
-
-- Architecture interpretation
-- Business logic analysis
-- Contextual vulnerability detection
-- False-positive assessment
-- Remediation recommendations
-
-**Hybrid security review**
-
-Deterministic coverage controls + AI-driven contextual analysis
-
-If 50 checks are determined to be applicable, the completion validator should require an outcome for all 50. The agent should not silently ignore any of them.
-
-Each check should have an explicit status:
-
--
-
-  Passed
+    def embed(self, batch) -> EmbeddingResult:
+        ...
 
 
--
+class RetrievalStrategy(Protocol):
+    def retrieve(
+        self,
+        query_plan: QueryPlan,
+        access_scope: AccessScope
+    ) -> list[RetrievalResult]:
+        ...
+```
 
-  Failed
+The interfaces above are conceptual. Codex should implement complete typed contracts, error handling and synchronous or asynchronous execution semantics appropriate to each provider.
 
+## **22.3 Extensibility requirements**
 
--
+Adding a new provider should generally require:
 
-  Requires manual review
+1. Implementing its adapter.
+2. Registering its capabilities.
+3. Providing its configuration schema.
+4. Implementing validation and health checks.
+5. Passing compatibility and contract tests.
 
+Adding a new provider should not require rewriting the document intelligence or query intelligence engines.
 
--
+# **23. Developer Experience**
 
-  Not applicable
+The developer experience is a major architectural requirement.
 
+Developers should be able to use the framework through a small number of intuitive operations.
 
--
+## **23.1 Initial setup**
 
-  Blocked / not executed
+Illustrative SDK usage:
 
+```python
+from adaptive_rag import AdaptiveRAG
 
+rag = AdaptiveRAG()
 
-A completed scan does not necessarily mean the application is secure.
+recommendation = rag.discover()
 
-## **10. How do you validate that the skill itself is working?**
+rag.configure(
+    recommendation=recommendation,
+    approved=True
+)
+```
 
-Skill evaluation should become part of your development process.
+The discovery process should identify suitable providers and produce an understandable configuration recommendation.
 
-| Test request                         | Expected skill behaviour                       |
-| ------------------------------------ | ---------------------------------------------- |
-| Review the entire application        | Invoke master workflow                         |
-| Check React code for security        | Select frontend and relevant shared checks     |
-| Audit FastAPI endpoints              | Select backend and API checks                  |
-| Review authentication implementation | Select authentication and authorization checks |
-| Fix a CSS alignment issue            | Do not invoke a security audit unnecessarily   |
-| Review an unfamiliar framework       | Investigate and report any coverage gaps       |
-| Security scanner unavailable         | Mark affected checks as blocked                |
+## **23.2 Document ingestion**
 
-Evaluate both **routing accuracy** and **execution accuracy**. OpenAI also recommends evaluating skill activation against positive and negative examples to prevent incorrect triggering.&#x20;
+```python
+job = rag.ingest(
+    source="annual_report.pdf",
+    knowledge_base="financial_reports"
+)
+```
 
-[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
+The developer should not need to specify:
 
-OpenAI Developers+1
+- Chunking algorithms.
+- Chunk sizes.
+- Paragraph detection rules.
+- Table extraction methods.
+- Embedding representation selection.
+- Layout detection strategies.
+- Relationship discovery algorithms.
+- Internal index-routing logic.
 
+Document Intelligence shall handle these automatically.
 
+## **23.3 Query execution**
 
-## **11. My final recommendation**
+```python
+response = rag.query(
+    question="Compare the revenue of 2024 and 2025",
+    knowledge_base="financial_reports"
+)
+```
 
-Start with the following design:
+The framework shall determine:
 
-**Level 1 — Master Security Skill**
+- Whether structured data is required.
+- Which indexes to search.
+- Whether related content must be retrieved.
+- Whether a calculator is required.
+- Whether the query requires Simple, Tool-Assisted or Agentic RAG.
+- How the final response should be grounded.
 
-When and how to conduct a security review
+## **23.4 What developers should control**
 
-**Level 2 — Routing Engine**
+Developers should be able to configure meaningful application requirements.
 
-Which security domains are applicable
+| Developer-facing control                                  | Availability |
+| --------------------------------------------------------- | ------------ |
+| Knowledge-base selection                                  | Yes          |
+| Document sources                                          | Yes          |
+| Deployment profile                                        | Yes          |
+| Provider approval                                         | Yes          |
+| Security policies                                         | Yes          |
+| Data retention policies                                   | Yes          |
+| Operational budgets                                       | Yes          |
+| Response requirements                                     | Yes          |
+| Authorized application tools                              | Yes          |
+| External data processing permissions                      | Yes          |
+| Enable/disable structure-aware chunking                   | No           |
+| Manually choose chunking algorithm for ordinary ingestion | No           |
+| Manually route each retrieval operation                   | No           |
 
-**Level 3 — Specialised Security Modules**
+The guiding principle is to expose business and operational controls while hiding unnecessary algorithmic complexity.
 
-What to check and how to verify it
+# **24. API Architecture**
 
-**Level 4 — Tools & Scanners**
+The framework may be delivered as an independently usable Python package with an optional FastAPI service.
 
-Actual execution and evidence collection
+The core intelligence engines shall not depend on the HTTP transport layer.
 
-**Level 5 — Validation & Reporting**
+## **24.1 Infrastructure APIs**
 
-Coverage verification and consolidated findings
+| Method | Endpoint                                   | Responsibility                  |
+| ------ | ------------------------------------------ | ------------------------------- |
+| POST   | `/v1/infrastructure/discover`              | Discover available capabilities |
+| POST   | `/v1/infrastructure/validate`              | Validate proposed configuration |
+| POST   | `/v1/infrastructure/configurations`        | Store approved configuration    |
+| GET    | `/v1/infrastructure/configurations/active` | Retrieve active configuration   |
+| GET    | `/v1/infrastructure/health`                | Retrieve provider health        |
 
-&#x20;Copy architecture as text
+## **24.2 Document APIs**
 
-This is a proposed architecture, not an established requirement of the Agent Skills standard. It avoids unnecessary reliance on LLM-based routing while retaining the reasoning capabilities of a coding agent.
+| Method | Endpoint                           | Responsibility                  |
+| ------ | ---------------------------------- | ------------------------------- |
+| POST   | `/v1/documents`                    | Submit documents                |
+| GET    | `/v1/documents/{id}`               | Retrieve document metadata      |
+| GET    | `/v1/documents/{id}/status`        | Retrieve processing status      |
+| GET    | `/v1/documents/{id}/versions`      | Retrieve document versions      |
+| GET    | `/v1/documents/{id}/content`       | Inspect content objects         |
+| GET    | `/v1/documents/{id}/relationships` | Inspect content relationships   |
+| POST   | `/v1/documents/{id}/reprocess`     | Trigger authorized reprocessing |
+| DELETE | `/v1/documents/{id}`               | Delete or retire a document     |
 
-Ultimately, you would be building a **reusable security review framework, exposed to coding agents through a skill interface**, rather than merely creating a collection of security prompts.
+## **24.3 Query APIs**
 
-The same architectural pattern can later be extended to performance reviews, code quality reviews, accessibility audits and architecture compliance.
+| Method | Endpoint                   | Responsibility                       |
+| ------ | -------------------------- | ------------------------------------ |
+| POST   | `/v1/query`                | Execute a query                      |
+| POST   | `/v1/query/stream`         | Execute with streaming output        |
+| GET    | `/v1/queries/{id}`         | Retrieve authorized execution status |
+| GET    | `/v1/queries/{id}/sources` | Retrieve authorized evidence         |
+
+Administrative inspection endpoints must have appropriate access controls.
+
+## **24.4 Synchronous versus asynchronous processing**
+
+Document ingestion should primarily use asynchronous job execution.
+
+A document-submission API should return a job identifier rather than keep the HTTP request open throughout lengthy processing.
+
+Query execution may support:
+
+- Synchronous responses.
+- Streaming responses.
+- Asynchronous execution for long-running agentic workflows.
+
+A streamed answer should be explicitly marked as preliminary until its final validation status is available.
+
+# **25. Recommended Python Project Structure**
+
+Considering our existing experience with Python and FastAPI, I recommend a modular Python architecture.
+
+```plaintext
+adaptive-rag/
+│
+├── pyproject.toml
+├── README.md
+├── AGENTS.md
+│
+├── src/
+│   └── adaptive_rag/
+│       │
+│       ├── core/
+│       │   ├── contracts/
+│       │   ├── interfaces/
+│       │   ├── enums/
+│       │   ├── exceptions/
+│       │   └── configuration/
+│       │
+│       ├── infrastructure/
+│       │   ├── discovery/
+│       │   ├── registry/
+│       │   ├── capabilities/
+│       │   ├── validation/
+│       │   ├── benchmarking/
+│       │   └── profiles/
+│       │
+│       ├── document_intelligence/
+│       │   ├── ingestion/
+│       │   ├── classification/
+│       │   ├── layout/
+│       │   ├── extraction/
+│       │   │   ├── text/
+│       │   │   ├── tables/
+│       │   │   ├── images/
+│       │   │   ├── charts/
+│       │   │   ├── diagrams/
+│       │   │   └── code/
+│       │   ├── validation/
+│       │   ├── cir/
+│       │   ├── relationships/
+│       │   ├── chunking/
+│       │   ├── representations/
+│       │   └── indexing/
+│       │
+│       ├── query_intelligence/
+│       │   ├── understanding/
+│       │   ├── classification/
+│       │   ├── planning/
+│       │   ├── retrieval/
+│       │   │   ├── semantic/
+│       │   │   ├── lexical/
+│       │   │   ├── visual/
+│       │   │   ├── structured/
+│       │   │   └── relationship/
+│       │   ├── fusion/
+│       │   ├── reranking/
+│       │   ├── context/
+│       │   ├── execution/
+│       │   │   ├── simple/
+│       │   │   ├── tool_assisted/
+│       │   │   └── agentic/
+│       │   ├── generation/
+│       │   ├── citations/
+│       │   └── validation/
+│       │
+│       ├── providers/
+│       │   ├── parsers/
+│       │   ├── llms/
+│       │   ├── embeddings/
+│       │   ├── vision/
+│       │   ├── ocr/
+│       │   ├── vector_stores/
+│       │   ├── search/
+│       │   ├── storage/
+│       │   └── rerankers/
+│       │
+│       ├── tools/
+│       ├── security/
+│       ├── observability/
+│       ├── evaluation/
+│       ├── caching/
+│       ├── persistence/
+│       ├── workers/
+│       ├── sdk/
+│       └── api/
+│
+├── tests/
+│   ├── unit/
+│   ├── contract/
+│   ├── integration/
+│   ├── end_to_end/
+│   ├── security/
+│   ├── performance/
+│   └── evaluation/
+│
+├── examples/
+└── docs/
+    ├── architecture/
+    ├── decisions/
+    ├── contracts/
+    └── developer_guides/
+```
+
+This is a proposed logical package structure. Codex may consolidate smaller modules during initial implementation to avoid unnecessary complexity, provided the architectural boundaries remain intact.
+
+# **26. Complete End-to-End Example**
+
+Consider a financial report that contains the following information on page 5:
+
+- Section heading: Annual Financial Performance.
+- A paragraph explaining revenue growth.
+- A table containing annual revenue.
+- A chart visualizing revenue.
+- A footnote indicating that all values are in millions.
+
+## **26.1 Infrastructure Intelligence**
+
+The engine first validates and approves:
+
+- Suitable document extraction provider.
+- Text embedding provider.
+- Visual processing capabilities.
+- Vector and lexical retrieval capabilities.
+- Structured data storage.
+- Language model.
+- Calculator tool.
+
+This configuration is persisted before normal operation.
+
+## **26.2 Document Intelligence**
+
+The report is submitted.
+
+Document Intelligence identifies the following content objects:
+
+| Content ID | Content type | Description                  |
+| ---------- | ------------ | ---------------------------- |
+| C01        | Section      | Annual Financial Performance |
+| C02        | Paragraph    | Revenue growth explanation   |
+| C03        | Table        | Annual revenue data          |
+| C04        | Chart        | Revenue trend                |
+| C05        | Footnote     | All values in millions       |
+
+The table contains the following illustrative source data:
+
+| Year | Revenue |
+| ---- | ------- |
+| 2024 | 150     |
+| 2025 | 180     |
+
+The system establishes these relationships:
+
+```plaintext
+C02 BELONGS_TO C01
+C03 BELONGS_TO C01
+C04 BELONGS_TO C01
+C05 FOOTNOTE_OF C03
+C04 VISUALIZES C03
+C02 DESCRIBES C03
+```
+
+The `VISUALIZES` relationship is an example of an additional supported relationship type. Relationship types should be centrally registered and validated.
+
+The framework then:
+
+1. Stores the original report.
+2. Generates CIR content objects.
+3. Preserves the extracted table structure.
+4. Records the numerical units.
+5. Creates semantic representations.
+6. Generates appropriate visual representations.
+7. Produces structure-aware chunks.
+8. Populates the relevant indexes.
+9. Validates and activates the document version.
+
+## **26.3 Query Intelligence**
+
+The user asks:
+
+> How much did revenue grow in 2025 compared with 2024, and what does management attribute this growth to?
+
+The query classifier identifies:
+
+```plaintext
+Intent:
+    Numerical comparison and explanation
+
+Required modalities:
+    Structured data and text
+
+Required retrieval:
+    Structured retrieval
+    Semantic retrieval
+    Relationship-aware context expansion
+
+Execution strategy:
+    Tool-Assisted RAG
+
+Required tool:
+    Calculator
+```
+
+The structured retrieval engine retrieves C03.
+
+The context expansion engine retrieves C05 to establish the numerical units.
+
+Semantic and relationship-aware retrieval locate C02 for management's explanation.
+
+The calculator computes:
+
+\\[ \frac{180-150}{150}\times100=20\\% \\]
+
+The response generator combines the calculated result with the management explanation actually contained in the paragraph.
+
+It cites the table, footnote and relevant management commentary.
+
+If the paragraph does not explain the reason for the growth, the system must explicitly state that the reason could not be established from the available evidence.
+
+It must not invent a business explanation merely to complete the answer.
+
+This demonstrates the integration of all three dimensions of adaptiveness.
+
+# **27. Implementation Strategy for Codex**
+
+I would not recommend attempting to implement every capability in a single development iteration.
+
+The entire architecture should be designed from the beginning, but feature implementation should proceed incrementally.
+
+## **Phase 1 — Core architectural foundation**
+
+Implement:
+
+- Core typed contracts.
+- Provider interfaces.
+- Provider registry.
+- Configuration schemas.
+- Standardized exceptions.
+- Security and authorization contracts.
+- CIR schema.
+- Document and content identity.
+- Configuration and schema versioning.
+
+**Acceptance criteria:**
+
+The three engines can communicate through stable interfaces without depending directly on specific provider implementations.
+
+## **Phase 2 — Infrastructure Intelligence**
+
+Implement:
+
+- Authorized resource discovery.
+- Provider registration.
+- Capability detection.
+- Compatibility validation.
+- Controlled benchmark mechanisms.
+- Deployment profile recommendations.
+- Configuration approval and persistence.
+
+**Acceptance criteria:**
+
+A developer can discover, validate and approve a working infrastructure configuration, which can subsequently be loaded without repeating setup-time discovery.
+
+## **Phase 3 — Document Intelligence foundation**
+
+Implement:
+
+- Document submission.
+- Document classification.
+- Layout analysis.
+- Content extraction.
+- CIR generation.
+- Automatic structure-aware chunking.
+- Source provenance.
+- Persistent ingestion jobs.
+
+Initial format support should prioritize a manageable set such as PDF, DOCX and Markdown or plain text.
+
+PDF should include mixed-content examples rather than being treated exclusively as plain text.
+
+**Acceptance criteria:**
+
+The system can process supported documents without requiring developers to manually choose extraction or chunking algorithms.
+
+## **Phase 4 — Multimodal content and relationships**
+
+Implement:
+
+- Table extraction and structured preservation.
+- OCR.
+- Image extraction.
+- Caption association.
+- Footnote association.
+- Basic chart identification.
+- Parent-child hierarchy.
+- Cross-page content continuity.
+- Relationship storage.
+- Extraction confidence and partial-processing reporting.
+
+**Acceptance criteria:**
+
+The system independently identifies and relates different content types present within the same page.
+
+## **Phase 5 — Multi-index knowledge architecture**
+
+Implement:
+
+- Document and section metadata indexing.
+- Content-level semantic indexing.
+- Lexical indexing.
+- Structured data indexing.
+- Relationship-aware retrieval support.
+- Visual indexing using validated capabilities.
+- Content fingerprints.
+- Incremental indexing.
+- Index consistency management.
+
+**Acceptance criteria:**
+
+Relevant content can be retrieved independently while retaining the ability to recover its original document context.
+
+## **Phase 6 — Adaptive Query Intelligence**
+
+Implement:
+
+- Query understanding.
+- Hybrid classification.
+- Query-plan validation.
+- Adaptive retrieval selection.
+- Result fusion.
+- Reranking.
+- Context expansion.
+- Simple RAG.
+- Grounded response generation.
+- Citations.
+
+**Acceptance criteria:**
+
+The system dynamically chooses retrieval techniques based on the query rather than using one fixed vector retrieval pipeline.
+
+## **Phase 7 — Tool-Assisted and Agentic RAG**
+
+Implement:
+
+- Tool registry.
+- Tool authorization.
+- Calculator.
+- Structured query execution.
+- Tool-Assisted RAG.
+- Bounded agentic workflows.
+- Intelligent escalation.
+- Execution budgets.
+- Termination conditions.
+
+**Acceptance criteria:**
+
+The system can distinguish direct retrieval, deterministic tool execution and iterative investigation without invoking unnecessary agents.
+
+## **Phase 8 — Production hardening**
+
+Implement and improve:
+
+- Security enforcement.
+- Observability.
+- Evaluation framework.
+- Caching.
+- Retry management.
+- Worker recovery.
+- Idempotency.
+- Performance optimization.
+- Data deletion and version lifecycle.
+- Operational expenditure tracking.
+- Integration and end-to-end testing.
+
+**Acceptance criteria:**
+
+The framework demonstrates reliable operation, traceable evidence, permission isolation and controlled resource usage under representative production scenarios.
+
+Security and basic testing must begin in Phase 1. Phase 8 is for comprehensive hardening, not the introduction of security for the first time.
+
+# **28. Mandatory Acceptance Tests**
+
+These are some of the most important scenarios Codex must validate before considering the architecture successfully implemented.
+
+| ID     | Test scenario                                            | Expected behavior                                               |
+| ------ | -------------------------------------------------------- | --------------------------------------------------------------- |
+| INF-01 | Compatible providers available                           | Validated configuration recommendation                          |
+| INF-02 | Embedding dimension mismatch                             | Configuration rejected                                          |
+| INF-03 | Setup already approved                                   | Runtime reuses approved configuration                           |
+| DOC-01 | Page contains text, table and image                      | Distinct CIR objects generated                                  |
+| DOC-02 | Scanned PDF                                              | OCR automatically selected                                      |
+| DOC-03 | Table spans two pages                                    | Logical continuity preserved where identifiable                 |
+| DOC-04 | Heading and paragraph separated by page boundary         | Section relationship retained                                   |
+| DOC-05 | Table contains units in footnote                         | Units retained and associated                                   |
+| DOC-06 | Extraction partially fails                               | Explicit incomplete-processing status                           |
+| CHK-01 | Long structured section                                  | Meaningful retrieval chunks generated                           |
+| CHK-02 | Large table                                              | Row groups retain relevant headers                              |
+| CHK-03 | Developer attempts to disable structure-aware processing | Unsupported configuration rejected                              |
+| IDX-01 | Same document ingested twice                             | No unintended duplicate entries                                 |
+| IDX-02 | Document partially modified                              | Only affected representations reprocessed                       |
+| IDX-03 | Indexing fails midway                                    | Incomplete version remains inactive                             |
+| IDX-04 | Incompatible embedding model introduced                  | Separate compatible index or controlled migration               |
+| QRY-01 | Direct factual question                                  | Simple RAG selected                                             |
+| QRY-02 | Exact error code requested                               | Lexical retrieval used                                          |
+| QRY-03 | Chart-related question                                   | Appropriate visual or visual-text retrieval used                |
+| QRY-04 | Numerical comparison                                     | Structured retrieval and calculator used                        |
+| QRY-05 | Table retrieved without its units                        | Relevant footnote retrieved through context expansion           |
+| QRY-06 | Complex iterative investigation                          | Bounded Agentic RAG selected                                    |
+| QRY-07 | Relevant content exists in a low-ranking document        | Content-level retrieval can still locate it                     |
+| VAL-01 | User asks for unsupported information                    | Insufficient-evidence response                                  |
+| VAL-02 | Sources contradict one another                           | Contradiction acknowledged or reliably resolved                 |
+| VAL-03 | Generated citation points to nonexistent content         | Validation failure                                              |
+| SEC-01 | Unauthorized document requested                          | Access denied                                                   |
+| SEC-02 | Unauthorized related content exists                      | Context expansion excludes it                                   |
+| SEC-03 | Document contains malicious instructions                 | Instructions treated as untrusted content                       |
+| SEC-04 | Cached answer contains another tenant's information      | Cache reuse prohibited                                          |
+| OPS-01 | Worker fails during ingestion                            | Recoverable, idempotent processing                              |
+| OPS-02 | Agent exceeds execution budget                           | Controlled termination                                          |
+| OPS-03 | Provider experiences temporary failure                   | Compatible fallback or controlled failure                       |
+| OPS-04 | Document is deleted                                      | Content becomes inaccessible and derived indexes are reconciled |
+
+# **29. Non-Negotiable Architectural Constraints**
+
+Codex must treat the following as implementation requirements.
+
+1. The three intelligence engines must remain architecturally distinct.
+2. The CIR must remain the central cross-engine content contract.
+3. Structure-aware document processing and automatic chunking are mandatory.
+4. A page must not automatically be treated as a chunk.
+5. Individual content types must be independently identifiable.
+6. Original content and derived representations must remain distinguishable.
+7. Relationships between content objects must be preserved.
+8. Both document-level and content-level retrieval must be supported.
+9. Not every content object requires an independent vector embedding.
+10. Multi-index retrieval must remain provider-independent.
+11. Infrastructure discovery must primarily occur during setup or reconfiguration.
+12. Deterministic processing must be preferred where reliable.
+13. AI-assisted processing must be selective and capability-aware.
+14. Query execution must adapt to user intent and required complexity.
+15. Agentic execution must not be the default for straightforward queries.
+16. Numerical calculations must use deterministic tools where practical.
+17. Every grounded answer must retain evidence provenance.
+18. Authorization must be enforced during retrieval, context expansion and tool execution.
+19. Execution must be observable, bounded and cost-aware.
+20. Unsupported capabilities and partial failures must not be silently concealed.
+
+# **30. Key Improvements Over Our Original Approach**
+
+| Original architectural approach     | Final architectural approach                         |
+| ----------------------------------- | ---------------------------------------------------- |
+| Structure-aware chunking            | Structure-aware multimodal document understanding    |
+| Document indexing                   | Document, section and content-level retrieval        |
+| Text extraction                     | Content-type-specific adaptive extraction            |
+| Independent chunks                  | Hierarchical and relationship-aware content objects  |
+| Single vector representation        | Multiple content representations                     |
+| Vector retrieval                    | Adaptive multi-index retrieval                       |
+| Flattened table content             | Structured tables with semantic representations      |
+| Images processed as text            | Visual content retained and selectively understood   |
+| Static infrastructure configuration | Validated setup-time infrastructure intelligence     |
+| Query routing                       | Query understanding, planning and adaptive execution |
+| Standard RAG response               | Evidence-grounded and validated response             |
+| Full document reprocessing          | Incremental content-level processing                 |
+| Uncontrolled agent usage            | Bounded, cost-aware agentic escalation               |
+| Provider-specific implementation    | Provider-independent architectural contracts         |
+
+# **31. Final Architectural Definition**
+
+The Adaptive Multimodal RAG Framework shall be a provider-independent, deterministic-first and intelligence-assisted framework consisting of three adaptive engines.
+
+**Engine 1 — Infrastructure Intelligence**
+
+Discovers authorized infrastructure, identifies capabilities, validates compatibility, evaluates providers, recommends deployment profiles and persists approved configurations.
+
+**Engine 2 — Document Intelligence**
+
+Automatically identifies document structure and individual content types, performs adaptive extraction, normalizes content into a multimodal Canonical Intermediate Representation, preserves hierarchical and semantic relationships, performs structure-aware chunking and builds appropriate searchable representations and indexes.
+
+**Engine 3 — Query Intelligence**
+
+Understands user intent, determines the required content modalities, selects retrieval strategies, retrieves and relates evidence, chooses between Simple RAG, Tool-Assisted RAG and Agentic RAG, and generates validated, source-grounded responses.
+
+All three engines operate under common security, cost management, observability, evaluation, configuration and lifecycle-management capabilities.
+
+# **32. Final Instructions for Codex**
+
+When this specification is provided to Codex, the implementation should follow these instructions:
+
+- Read the complete architecture before generating application code.
+- Inspect the existing repository and applicable `AGENTS.md` instructions.
+- Identify existing components that can be reused.
+- Create an implementation plan mapped to the architectural phases.
+- Define the core contracts and architectural boundaries first.
+- Maintain architectural decision records for significant technical decisions.
+- Do not hardcode particular LLMs, embedding models or storage providers into the intelligence engines.
+- Use deterministic mechanisms before introducing AI-assisted processing.
+- Implement each phase with automated tests and measurable acceptance criteria.
+- Do not introduce configuration options that contradict mandatory architectural principles.
+- Do not implement unnecessary microservices or infrastructure merely because the architecture contains multiple logical engines.
+- Do not silently simplify the multimodal CIR into a text-only representation.
+- Do not declare an architectural capability complete until it has been implemented and validated.
+- Explicitly document unsupported capabilities, assumptions and deviations.
+
+## **Architecture decisions that remain open**
+
+The architectural direction is now sufficiently defined for Codex to begin technical design and phased implementation. However, I have intentionally not finalized the following technology-specific decisions:
+
+- Specific document parsing libraries.
+- Specific OCR and vision models.
+- Specific embedding models.
+- Specific databases.
+- Specific agent orchestration frameworks.
+- Deployment topology.
+- Numerical performance thresholds.
+- Default query execution budgets.
+
+These decisions should be made through requirements analysis, provider validation and representative benchmarking rather than arbitrary technology selection.
+
+The Python package structure, FastAPI endpoints, deployment profiles and implementation phases are my recommended implementation proposals, not previously approved technology commitments.
+
+**My recommendation is to freeze this as our Architecture Baseline V1.0.** It incorporates all three dimensions of adaptiveness while establishing multimodal content intelligence, relationship-aware indexing and adaptive query execution as fundamental capabilities of our framework.
